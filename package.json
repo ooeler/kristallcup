@@ -1,0 +1,25 @@
+{
+  "name": "kristallcup",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "deploy": "neon deploy --env .env.local"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/functions": "^0.11.0",
+    "hono": "^4.13.24",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kristallcup Rennbüro</title>
+<meta name="claude:search" content="Rennbüro-App für ein Seifenkistenrennen: Anmeldungen erfassen, Startnummern vergeben, Laufzeiten eintragen, Kategorien einteilen, Speaker-Infos und Ranglisten mit PDF-Ausdruck. Eine Bürosoftware mit Tabs für Teilnehmende, Rennablauf, Speaker, Rangliste, Kasse und Einstellungen.">
+<style>
+  :root{--font:"Century Gothic","CenturyGothic","URW Gothic","URW Gothic L","Avenir Next",Avenir,"Segoe UI",Arial,sans-serif;--head:"Helvetica Neue","HelveticaNeue",Helvetica,Arial,sans-serif;--brand:#01543d;--brand2:#107c59;--mint:#e3f7ef;--bg:#f7f7f5;--card:#fff;--ink:#2e2e2e;--mute:#6b6b6b;--line:#e2e5ea;--acc:#107c59;--ok:#1a7f37;--warn:#b35900;--bad:#c62828;--gold:#c9a227}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 var(--font);background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  header h1{font:700 20px/1.1 var(--head);margin:0;letter-spacing:.2px;display:flex;align-items:center;gap:12px}
+  header .hlogo{width:46px;height:46px;border-radius:10px;background:#fff;padding:3px;object-fit:contain;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  header h1 span{color:#8fe3c3;font-weight:500}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav button{background:transparent;color:#d3ebe1;border:0;padding:8px 14px;border-radius:4px;font:inherit;cursor:pointer}
+  nav button.on{background:rgba(255,255,255,.16);color:#fff}
+  nav button:hover{color:#fff}
+  main{max-width:1150px;margin:0 auto;padding:20px}
+  section{display:none}section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);padding:16px 18px;margin-bottom:16px}
+  .card h2{font:700 19px/1.2 var(--head);color:var(--brand);margin:0 0 12px}
+  h2,h3{font-family:var(--head);color:var(--brand)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+  input,select{font:inherit;padding:7px 9px;border:1px solid #c9ced6;border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+  input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+  button.b{font:inherit;padding:8px 14px;border-radius:4px;border:1px solid #c9ced6;background:#fff;cursor:pointer}
+  button.b:hover{background:#f0f2f5}
+  button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.p:hover{background:#01543d}
+  button.d{color:var(--bad)}
+  button.sm{padding:3px 8px;font-size:13px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--brand2);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr:hover td{background:#fafaf8}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eef1f5;color:#444444}
+  .pill.ok{background:#e3f4e8;color:var(--ok)}.pill.warn{background:#fdf0e1;color:var(--warn)}
+  .muted{color:var(--mute)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--mute)}
+  .big{font-size:28px;padding:10px 12px;width:150px;font-variant-numeric:tabular-nums}
+  #zwInfo{font-size:20px;font-weight:600;min-height:32px}
+  #watch{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#01543d;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  .winner{background:linear-gradient(90deg,#fff8de,#fff);border-color:var(--gold)}
+  .rank1 td:first-child{color:var(--gold);font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:800px){.grid2{grid-template-columns:1fr}}
+  .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+  .wpBox{position:fixed;inset:0;background:rgba(1,40,29,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+  .wpIn{background:#fff;border-radius:12px;padding:18px 20px;width:min(900px,94vw);max-height:88vh;display:flex;flex-direction:column}
+  .wpList{overflow:auto;flex:1;border:1px solid var(--line);border-radius:8px;min-height:120px}
+  label.wpItem{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;color:var(--ink)}
+  label.wpItem:hover{background:#f0f8f4}label.wpItem.have{opacity:.55}
+  label.wpItem input{margin-top:3px}label.wpItem small{color:var(--mute)}
+  @media print{.wpBox{display:none!important}}
+  .kv{display:flex;align-items:flex-end;overflow-x:auto;padding:6px 2px 4px}
+  .kvY{display:flex;flex-direction:column;align-items:center;width:50px;flex:none}
+  .kvY.free{cursor:pointer}.kvY.free:hover .kvYr{color:var(--acc);font-weight:700}
+  .kvN{font-weight:700;font-size:14px;height:20px}
+  .kvBar{width:34px;border-radius:5px 5px 0 0}
+  .kvYr{font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .kvK{color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-top:3px;min-width:22px;text-align:center}
+  .kvCut{width:20px;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:4px;flex:none;padding-bottom:22px}
+  .kvCut span{font-size:13px;color:#9aa3b0;line-height:1}
+  .kvCut:hover{background:#e8f7f0}.kvCut:hover span{color:var(--acc)}
+  .kvCut.on{background:linear-gradient(var(--bad),var(--bad)) center/2px 100% no-repeat}
+  .kvCut.on span{color:var(--bad);font-size:16px;background:#fff;padding:2px 0}
+  .kvSum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .kvC{background:#f7f8fa;border-radius:8px;padding:8px 12px}
+  .kvBig{font-size:30px;font-weight:800;line-height:1.15}
+  .kvOk{color:var(--ok);font-size:13px;font-weight:600}.kvWarn{color:var(--warn);font-size:13px;font-weight:700}
+  .vgRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+  .vgRow.sel{background:#ddf5ea}
+  .vgBig{background:var(--warn);color:#fff;font-weight:700;font-size:16px;padding:4px 12px;border-radius:99px}
+  .vgDone{color:var(--ok);font-weight:700}
+  .navBadge{background:#e8590c;color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 7px;margin-left:4px}
+  tr.noNr td{background:#fff4e5}
+  .vgRow:hover{background:#f0f8f4}.vgRow.sel:hover{background:#ddf5ea}
+  @media print{
+    header,nav,.noprint{display:none!important}
+    body{background:#fff}main{padding:0;max-width:none}
+    section{display:none!important}section.print{display:block!important}
+    .card{border:0;padding:0;break-inside:avoid;margin-bottom:24px}
+    #speaker > .card:not(#spkPlanCard){display:none}
+    #speaker .grid2{display:none}
+    body.pdfmode > *:not(#pdfDoc){display:none!important}
+    body.pdfmode #pdfDoc{display:block!important}
+  }
+  /* ---------- Ranglisten-PDF ---------- */
+  #pdfDoc{display:none;font-family:var(--font);color:#01543d;font-size:10.5pt}
+  @page{size:A4;margin:13mm 12mm}
+  #pdfDoc .pk{break-inside:auto;margin-bottom:9mm}
+  #pdfDoc.newpage .pk + .pk{break-before:page}
+  #pdfDoc .ph{display:flex;align-items:center;gap:5mm;border-bottom:2.5px solid #01543d;padding-bottom:3mm;margin-bottom:5mm}
+  #pdfDoc .ph .lg{height:19mm;width:auto;display:block;flex:none}
+  #pdfDoc .ph .tt{flex:1}
+  #pdfDoc .ph h1{font:700 22pt/1.1 var(--head);margin:0;color:var(--brand)}
+  #pdfDoc .ph .sub{font-size:11pt;color:#556}
+  #pdfDoc .ph .meta{text-align:right;font-size:9pt;color:#556}
+  #pdfDoc .prov{display:inline-block;border:1.5px solid #b45309;color:#b45309;border-radius:4px;padding:1px 6px;font-weight:700;font-size:9pt;margin-bottom:2px}
+  #pdfDoc .win{border:1.5px solid #d4a017;background:#fff8de;border-radius:6px;padding:3mm 4mm;margin-bottom:7mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #pdfDoc .win .wt{font-size:9.5pt;color:#7a5b00;margin-bottom:1.5mm}
+  .t3 .t3r{white-space:nowrap}
+  .t3{display:grid;grid-template-columns:72px 1fr auto 90px;gap:10px;align-items:baseline;padding:3px 0;font-size:16px}
+  .t3.first{font-size:21px;font-weight:700;color:var(--brand)}
+  .t3 .t3t{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+  .t3 .t3k{color:var(--mute);font-size:14px;font-weight:400}
+  #pdfDoc .t3{grid-template-columns:17mm 1fr auto 22mm;gap:3mm;padding:.6mm 0;font-size:11pt}
+  #pdfDoc .t3.first{font-size:14pt}
+  #pdfDoc .t3 .t3k{font-size:9.5pt;color:#556}
+  #pdfDoc h2{font-family:var(--head);color:var(--brand);font-size:14pt;margin:0 0 2mm;display:flex;justify-content:space-between;align-items:baseline}
+  #pdfDoc h2 small{font-size:9.5pt;font-weight:400;color:#556}
+  #pdfDoc table{width:100%;border-collapse:collapse}
+  #pdfDoc th{text-align:left;font-size:8.5pt;text-transform:uppercase;letter-spacing:.3px;color:#556;border-bottom:1.5px solid #01543d;padding:1.5mm 2mm}
+  #pdfDoc td{padding:1.6mm 2mm;border-bottom:.5px solid #d5d9e0}
+  #pdfDoc tr{break-inside:avoid}
+  #pdfDoc tbody tr:nth-child(even) td{background:#f4f6f9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #pdfDoc .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #pdfDoc .rk{font-weight:700;width:12mm}
+  #pdfDoc .top td{font-weight:600}
+  #pdfDoc .best{font-weight:700}
+  #pdfDoc .mute{color:#889}
+  #pdfDoc .foot{margin-top:8mm;display:flex;align-items:center;gap:5mm;border-top:1px solid #d5d9e0;padding-top:4mm;break-inside:avoid}
+  #pdfDoc .foot .qr{width:24mm;height:24mm;flex:none}
+  #pdfDoc .foot .qr svg{width:100%;height:100%;display:block}
+  #pdfDoc .foot .w{font-size:12pt;font-weight:700;color:#01543d}
+  #pdfDoc .foot .s{font-size:9pt;color:#556;margin-top:1mm}
+  .more{position:relative}
+  .more summary{list-style:none;cursor:pointer;width:44px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;font-size:22px;line-height:1;color:var(--mute);background:#fff;user-select:none}
+  .more summary::-webkit-details-marker{display:none}
+  .more[open] summary{background:#eef1f5;color:inherit}
+  .moreMenu{position:absolute;right:0;top:42px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(1,40,29,.15);padding:6px;min-width:230px;display:flex;flex-direction:column}
+  .moreMenu button{font:inherit;font-size:15px;text-align:left;background:none;border:0;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+  .moreMenu button:hover{background:#f1f3f6}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:#f1f3f6;gap:3px}
+  .seg button{font:inherit;font-size:15px;border:0;background:none;padding:7px 14px;border-radius:7px;cursor:pointer;min-height:38px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+  .seg button.on{background:#fff;color:inherit;font-weight:650;box-shadow:0 1px 3px rgba(1,40,29,.15)}
+  #vgRen{align-self:stretch;box-sizing:border-box}#vgRen button{font-size:17px;padding:0 16px}
+  #tBar input,#tBar select,#tBar button.b,#tBar .seg{height:46px;box-sizing:border-box}#tBar .seg button{min-height:0}
+  .segN{font-variant-numeric:tabular-nums;font-size:13px;background:#e3e7ee;border-radius:10px;padding:1px 7px}
+  .seg button.on .segN{background:#c9eedd}
+  #loeschBar{background:#fdf0e1;border-bottom:1px solid #f0c890;color:#7a3d00;padding:10px 20px;font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #loeschBar b{color:#5c2e00}
+  .md p{margin:0 0 6px}.md p:last-child{margin-bottom:0}
+  .md ul,.md ol{margin:2px 0 6px;padding-left:22px}.md li{margin:1px 0}
+  .md h4{font:700 16px/1.3 var(--head);color:var(--brand2);margin:8px 0 3px}.md h4.mdH1{font-size:18px;color:var(--brand)}
+  .md blockquote{margin:4px 0;padding:4px 10px;border-left:3px solid var(--brand2);background:var(--mint);border-radius:0 6px 6px 0}
+  .md code,.muted code{background:#eef1ef;border-radius:4px;padding:0 4px;font-size:.92em}
+  .md a{color:var(--brand2)}
+  .kChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 12px}
+  .kNeed{margin-left:auto;background:var(--bad);color:#fff;font-weight:700;font-size:14px;padding:5px 12px;border-radius:99px}
+  .kChip{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
+  .kChip small{color:var(--mute);font-size:11px}
+  .kChip.on{background:var(--brand);border-color:var(--brand);color:#fff}.kChip.on small{color:#cfe9de}
+  .kChip:hover{border-color:var(--brand2)}
+  .kSys{margin-left:auto;font-size:15px}
+  .kTab td{padding:4px 6px}.kTab input{padding:5px 7px}
+  .fSec{font:700 12px/1 var(--font);text-transform:uppercase;letter-spacing:.6px;color:var(--brand2);margin:14px 0 6px}
+  .fSec:first-of-type{margin-top:2px}
+  .fGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px}
+  @media(max-width:900px){.fGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:560px){.fGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .fGrid label{min-width:0}.fGrid input,.fGrid select,.fGrid textarea{width:100%;box-sizing:border-box}
+  .fGrid .w2{grid-column:span 2}
+  .fGrid.fTxt{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(max-width:700px){.fGrid.fTxt{grid-template-columns:1fr}}
+  .fGrid textarea{font:inherit;padding:7px 9px;border:1px solid #c9ced6;border-radius:6px;resize:vertical;min-height:70px;color:var(--ink)}
+  .fGrid textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+  /* ---------- Online: Anmeldung, Benutzer, Sync-Status ---------- */
+  body.locked{overflow:hidden}
+  #loginOv{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#01543d 0%,#107c59 100%)}
+  .lgBox{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:28px 26px;width:100%;max-width:400px;text-align:center}
+  .lgBox h1{font:700 22px/1.2 var(--head);color:var(--brand);margin:10px 0 14px}.lgBox h1 span{color:var(--brand2);font-weight:500}
+  .lgLogo{width:72px;height:72px;border-radius:14px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:4px}
+  .lgBox p{margin:0 0 14px;color:var(--ink)}
+  .lgBox label{display:flex;flex-direction:column;text-align:left;gap:4px;font-size:13px;color:var(--mute);margin-bottom:12px}
+  .lgBox input{font:inherit;font-size:17px;padding:11px 12px;border:1px solid #c9ced6;border-radius:8px}
+  #lgCode{letter-spacing:6px;text-align:center;font-size:22px}
+  .lgBox .b{width:100%;justify-content:center;min-height:46px;font-size:16px;margin-top:4px}
+  .lgBox .b:disabled{opacity:.6;cursor:wait}
+  .lgBox .lgLink{background:none;border:0;color:var(--brand2);text-decoration:underline;min-height:36px;font-size:14px}
+  .lgErr{color:var(--bad);margin:12px 0 0!important;min-height:1em;font-size:14px}
+  .userBox{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:#d3ebe1;flex-wrap:wrap}
+  .userBox button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .userBox button:hover{background:rgba(255,255,255,.12)}
+  .netStat{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .netStat i{width:9px;height:9px;border-radius:50%;background:#7ee2b8;display:inline-block}
+  .netStat.busy i{background:#ffd166}.netStat.off i{background:#ff6b6b}.netStat.off b{color:#ffd0d0}
+  .netStat b{font-weight:500}
+  @media(max-width:700px){#userMail{display:none}}
+  @media print{#loginOv,.userBox{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><img id="hLogo" class="hlogo" alt="">Kristallcup <span>Rennbüro</span></h1>
+  <nav id="nav">
+    <button data-t="teilnehmer" class="on">Teilnehmende <span id="navOhne" class="navBadge" title="ohne Startnummer" style="display:none"></span></button>
+    <button data-t="zeiten">Rennablauf</button>
+    <button data-t="speaker">Speaker</button>
+    <button data-t="rangliste">Rangliste</button>
+    <button data-t="einstellungen">Einstellungen</button>
+  </nav>
+  <div class="userBox" id="userBox" style="display:none"><span class="netStat ok" id="netStat"><i></i><b>Gespeichert</b></span><span id="userMail"></span><button id="logoutBtn" type="button">Abmelden</button></div>
+</header>
+<div id="loeschBar" class="noprint" style="display:none"></div>
+<main>
+
+<!-- TEILNEHMENDE -->
+<section id="teilnehmer" class="on">
+  <div class="card noprint" id="vgCard" style="border-width:2px">
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h2 style="margin:0">🔎 Startnummer vergeben</h2>
+      <span class="muted" id="vgStat"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="seg" id="vgRen"></div>
+      <input id="vgSuche" class="big" placeholder="Name eintippen…" autocomplete="off" style="flex:1;min-width:260px">
+    </div>
+    <div id="vgList" style="margin-top:8px"></div>
+    <p class="hint">Vorname oder Name eintippen, mit ↓/↑ auswählen, Startnummer eintippen, Enter speichert.</p>
+  </div>
+  <div class="card noprint" id="formCard" style="display:none;border:2px solid var(--acc)">
+    <h2 id="formTitle">Bearbeiten</h2>
+    <form id="fAnm" autocomplete="off">
+      <input type="hidden" id="aId">
+      <div class="fSec">Person</div>
+      <div class="fGrid">
+        <label>Vorname<input id="aVor" required></label>
+        <label>Name<input id="aNach" required></label>
+        <label>Jahrgang<input id="aJg" type="number" min="1920" max="2030"></label>
+        <label>Geschlecht<select id="aGes"><option value=""></option><option>weiblich</option><option>männlich</option><option>anderes</option></select></label>
+        <label class="w2">Wohnort<input id="aOrt"></label>
+      </div>
+      <div class="fSec">Rennen</div>
+      <div class="fGrid">
+        <label class="w2">Rennen<select id="aRennen"><option value="K">Kinderrennen (2 Läufe)</option><option value="E">Erwachsenenrennen (1 Lauf)</option></select></label>
+        <label>Kategorie<select id="aKat"></select></label>
+        <label>Startnr.<input id="aNr" type="number" min="1"></label>
+        <label>Klasse<select id="aKl"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        <label>Schon gefahren?<select id="aErf"></select></label>
+      </div>
+      <div class="fSec">Anmeldung</div>
+      <div class="fGrid">
+        <label>Anmeldung<select id="aArt"><option value="vor">Voranmeldung</option><option value="tag">Am Renntag</option></select></label>
+        <label>Bezahlt<select id="aBez"><option value="0">Nein</option><option value="1">Ja</option></select></label>
+      </div>
+      <div class="fSec">Für den Speaker</div>
+      <div class="fGrid fTxt">
+        <label>Das mache ich gerne<textarea id="aHob" rows="3"></textarea></label>
+        <label>Spezielles über mich<textarea id="aSpez" rows="3"></textarea></label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="b p" type="submit" id="aSave">Speichern</button>
+        <button class="b" type="button" id="aCancel">Abbrechen</button>
+      </div>
+    </form>
+    <p class="hint">Neue Anmeldungen kommen über die Webseite (Import). Hier nur Korrekturen. Kategorie wird aus dem Jahrgang bestimmt; Startnummer leer = noch keine Nummer.</p>
+  </div>
+  <div class="card">
+    <div class="row noprint" id="tBar" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row">
+        <div class="seg" id="tRen"><button type="button" data-r="K">Kinder</button><button type="button" data-r="E">Erwachsene</button></div>
+        <input id="tSuche" placeholder="Suchen…" size="20">
+        <select id="tFilter"><option value="">Alle Kategorien</option></select>
+      </div>
+      <div class="row">
+        <button class="b" id="btnCsvImp">CSV importieren</button>
+        <button class="b" id="btnCsvExp">CSV exportieren</button>
+      </div>
+    </div>
+    <div id="tCount" class="muted" style="margin-bottom:6px"></div>
+    <table><thead><tr><th class="num">Nr.</th><th>Name</th><th class="num">Jg.</th><th>Kategorie</th><th>Wohnort</th><th>Anmeldung</th><th>Bezahlt</th><th class="noprint"></th></tr></thead><tbody id="tBody"></tbody></table>
+  </div>
+</section>
+
+<!-- ZEITMESSUNG -->
+<section id="zeiten">
+  <div class="card" style="padding:12px 18px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label>Lauf<select id="zLauf">
+          <option value="K1">Kinderrennen – 1. Lauf</option>
+          <option value="E1">Erwachsenenrennen</option>
+          <option value="K2">Kinderrennen – 2. Lauf</option>
+        </select></label>
+        <label>Springe zu Startnr.<input id="zJump" type="number" min="1" style="width:110px" placeholder="Nr. + Enter"></label>
+      </div>
+      <div id="zStatus" class="muted" style="font-size:15px"></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="grid-template-columns:3fr 2fr">
+    <div class="card" id="curCard" style="border-width:2px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="muted" style="font-size:13px;text-transform:uppercase;letter-spacing:.5px">Jetzt am Start</span>
+        <div class="row"><button class="b sm" id="zPrev">◀ Vorherige</button><button class="b sm" id="zNext">Nächste ▶</button></div>
+      </div>
+      <div id="curHead"></div>
+      <form id="fZeit" autocomplete="off" style="margin:4px 0 14px;border-bottom:1px solid var(--line);padding-bottom:14px">
+        <div id="zKiste" class="kChips"></div>
+        <div class="row" style="align-items:flex-end">
+          <label>Resultat in Hundertstelsekunden<input id="zZeit" class="big" inputmode="numeric" autocomplete="off" style="width:200px"></label>
+          <div style="font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;padding-bottom:8px" id="zConv">= – Sek.</div>
+          <button class="b p" type="submit" style="height:56px;margin-left:auto">Speichern &amp; weiter ⏎</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-top:6px">
+          <p class="hint" style="flex:1;margin:4px 0 0">Beispiel: <b>2450</b> eingeben = 24.50 Sekunden. Nach dem Speichern kommt automatisch die nächste Startnummer. Pfeil ↑/↓ blättert.</p>
+          <details class="more" id="zMore">
+            <summary title="DNF, DNS, Disqualifiziert, Resultat löschen">⋯</summary>
+            <div class="moreMenu">
+              <button type="button" id="zDnf">Nicht im Ziel (DNF)</button>
+              <button type="button" id="zDns">Nicht gestartet (DNS)</button>
+              <button type="button" id="zDsq">Disqualifiziert</button>
+              <button type="button" id="zDel" style="color:var(--bad)">Resultat löschen</button>
+            </div>
+          </details>
+        </div>
+      </form>
+      <div id="cur"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Als Nächstes</h2>
+        <div id="nextList"></div>
+      </div>
+      <div class="card">
+        <h2>Zuletzt gefahren</h2>
+        <div id="lastList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Startliste dieses Laufs</h2>
+      <label class="noprint" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="zOffen"> nur Offene</label>
+    </div>
+    <table><thead><tr><th class="num">Nr.</th><th>Name</th><th>Kategorie</th><th class="num">Resultat</th></tr></thead><tbody id="zBody"></tbody></table>
+  </div>
+</section>
+
+<!-- RANGLISTE -->
+<section id="rangliste">
+  <div class="row noprint" style="justify-content:space-between;margin-bottom:12px">
+    <div class="muted" id="rMode"></div>
+    <div class="row">
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="rNewPage" checked autocomplete="off"> jede Kategorie auf neue Seite</label>
+      <button class="b p" id="rPdf">📄 Rangliste als PDF</button>
+    </div>
+  </div>
+  <div id="rOut"></div>
+</section>
+
+<!-- SPEAKER -->
+<section id="speaker">
+  <div class="row noprint" style="justify-content:space-between;margin-bottom:12px">
+    <div class="muted">Alles hier ist editierbar und wird automatisch gespeichert. Platzhalter im Ablauf: {teilnehmende}, {kinder}, {erwachsene}, {voranmeldungen}<br>Ablauf mit Markdown: <code>**fett**</code> · <code>*kursiv*</code> · <code>- Aufzählung</code> · <code>1. Nummeriert</code> · <code># Zwischentitel</code> · <code>[Link](https://…)</code></div>
+    <div class="row">
+      <button class="b" id="spkEdit">Ablauf bearbeiten</button>
+      <button class="b" id="spkPrint">Speakerplan drucken</button>
+      <button class="b d" id="spkReset">Auf Vorlage zurücksetzen</button>
+    </div>
+  </div>
+  <div class="card" id="spkPlanCard">
+    <h2>🎤 Speakerplan / Ablauf</h2>
+    <div id="spkPlan"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Kristallcup-Geschichten</h2>
+      <p class="hint" style="margin-top:0">Ein Eintrag pro Absatz (Leerzeile dazwischen). Wird beim Fahrer zufällig eingeblendet.</p>
+      <textarea id="spkFakten" rows="18" style="width:100%;font:inherit;padding:8px;border:1px solid #c9ced6;border-radius:6px"></textarea>
+    </div>
+    <div class="card">
+      <h2>Periodische Durchsagen / Werbung</h2>
+      <div class="row" style="margin-bottom:8px"><label style="flex-direction:row;align-items:center;gap:6px">Erinnerung alle <input id="spkAlle" type="number" min="0" style="width:60px"> Fahrer (0 = aus)</label></div>
+      <p class="hint" style="margin-top:0">Ein Eintrag pro Absatz (Leerzeile dazwischen).</p>
+      <textarea id="spkWerb" rows="15" style="width:100%;font:inherit;padding:8px;border:1px solid #c9ced6;border-radius:6px"></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Was passierte im Geburtsjahr?</h2>
+      <div class="row"><input id="spkNeuJahr" type="number" placeholder="Jahr" style="width:90px"><button class="b" id="spkJahrAdd">Jahr hinzufügen</button></div>
+    </div>
+    <p class="hint" style="margin-top:0">Eine Info pro Zeile. Wird beim Fahrer mit diesem Jahrgang zufällig eingeblendet. Mit <b>🌐 Vorschläge</b> holst du Ereignisse des Jahres von Wikipedia (braucht Internet).</p>
+    <div id="spkMissing"></div>
+    <div id="spkJahre" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px"></div>
+  </div>
+</section>
+
+<!-- EINSTELLUNGEN -->
+<section id="einstellungen">
+  <div class="card">
+    <h2>Rennen</h2>
+    <div class="row">
+      <label>Jahr<input id="sJahr" type="number" style="width:100px"></label>
+      <label>Renndatum (für Rangliste)<input id="sDatum" placeholder="z.B. 1. Mai 2027" style="width:170px"></label>
+      <label>Webseite (für Rangliste + QR-Code)<input id="sWeb" style="width:330px"></label>
+      <label>Wertung Kinderrennen<select id="sWertung"><option value="best">Bessere der zwei Zeiten</option><option value="sum">Summe beider Läufe</option></select></label>
+      <label>Erste Startnr. Kinder<input id="sNrK" type="number" style="width:90px"></label>
+      <label>Erste Startnr. Erwachsene<input id="sNrE" type="number" style="width:90px"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Seifenkisten &amp; Angleichungsfaktor</h2>
+    <p class="hint" style="margin-top:0">Nicht alle Kisten sind gleich schnell. Aus den Testfahrten (in Sekunden, z.B. 25.1 oder 2510) wird pro Kiste ein Faktor berechnet: Die langsamste Kiste hat Faktor 1, schnellere einen Zuschlag. <b>Systemzeit = gemessene Zeit × Faktor</b> – sie zählt für die Rangliste. Ohne Testzeiten wird nichts angeglichen.</p>
+    <div class="row" style="margin:8px 0 10px"><label>Gewichtung<input id="sKGew" type="number" step="0.05" min="0" max="1" style="width:90px"></label><span class="hint" style="margin:0 0 8px">1 = voller Ausgleich, 0.5 = halber Ausgleich, 0 = aus</span></div>
+    <div style="overflow-x:auto"><table class="kTab"><thead><tr><th>Kiste</th><th class="num">1. Test</th><th class="num">2. Test</th><th class="num">3. Test</th><th class="num">Schnitt</th><th class="num">Korrektur</th><th class="num">Faktor</th><th class="num">Schnitt im Rennen</th><th class="num">Diff. zum Test</th><th></th></tr></thead><tbody id="sKisten"></tbody></table></div>
+    <button class="b" style="margin-top:10px" onclick="kAdd()">+ Kiste hinzufügen</button>
+  </div>
+  <div class="card" id="teamCard" style="display:none">
+    <h2>Zugänge</h2>
+    <p class="muted" style="margin-top:0">Wer hier steht, kann sich mit der Mailadresse und einem Code per Mail anmelden.</p>
+    <div id="teamList"><p class="muted">Lädt …</p></div>
+    <div class="row" id="teamInvite" style="margin-top:12px">
+      <label>Mailadresse<input id="tMail" type="email" placeholder="vorname@beispiel.ch" style="width:260px"></label>
+      <label>Rolle<select id="tRole"><option value="member">Mitglied</option><option value="admin">Admin</option></select></label>
+      <button class="b p" id="tInv" type="button">Einladen</button>
+    </div>
+    <p class="hint"><b>Mitglieder</b> können alles erfassen und bearbeiten. <b>Admins</b> können zusätzlich Personen einladen und entfernen. Die eingeladene Person bekommt eine Mail, öffnet diese Seite und meldet sich mit ihrer Mailadresse an.</p>
+  </div>
+  <div class="card">
+    <h2>Datenschutz</h2>
+    <div class="row" style="align-items:center">
+      <label>Teilnehmende automatisch löschen am<input id="sLoesch" type="date" style="width:170px"></label>
+      <div id="sLoeschInfo" style="flex:1;min-width:260px"></div>
+    </div>
+    <p class="hint">An diesem Tag werden alle Teilnehmenden samt Zeiten automatisch gelöscht – auf dem Server, auch wenn niemand die App öffnet. Einstellungen, Kategorien und Speaker-Texte bleiben. Zwei Wochen vorher erscheint oben ein Hinweis – Rangliste vorher als PDF sichern. Gespeicherte Backup- und CSV-Dateien auf dem Computer bitte selbst löschen.</p>
+  </div>
+  <div class="card">
+    <h2>Kategorien Kinderrennen</h2>
+    <div class="row" style="background:#eef9f3;border:1px solid #bfe8d5;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+      <label>Anzahl Kategorien<input id="autoN" type="number" min="1" max="10" value="3" style="width:80px"></label>
+      <button class="b p" id="autoBtn">Automatisch einteilen</button>
+      <span class="muted" style="font-size:13px;flex:1;min-width:220px">Teilt die angemeldeten Kinder nach Jahrgang so auf, dass jede Kategorie möglichst gleich viele Teilnehmende hat. Ein Jahrgang wird nie aufgeteilt. Nach neuen Anmeldungen einfach nochmals klicken.</span>
+    </div>
+    <div id="katViz"></div>
+    <p class="hint">Klick auf <b>+</b> zwischen zwei Jahrgängen trennt dort (neue Kategorie). Klick auf <b style="color:var(--bad)">✂</b> legt die beiden Kategorien zusammen. Grauen Jahrgang anklicken = zur nächsten Kategorie dazunehmen. Ziel: in allen Kategorien ähnlich viele Kinder.</p>
+    <h3 style="margin:16px 0 6px;font-size:15px">Feinheiten: Namen und Jahrgänge direkt bearbeiten</h3>
+    <table><thead><tr><th>Name</th><th>Jahrgang von</th><th>Jahrgang bis</th><th class="num">Teilnehmende</th><th></th></tr></thead><tbody id="sKats"></tbody></table>
+    <div class="row" style="margin-top:10px">
+      <button class="b" id="sKatAdd">Kategorie hinzufügen</button>
+      <button class="b" id="sKatShift">Alle Jahrgänge +1 (neues Jahr)</button>
+    </div>
+    <p class="hint">Erwachsene laufen immer in der Kategorie «Erwachsene». Nach einer Änderung werden alle Kinder neu eingeteilt (ausser manuell gewählte).</p>
+  </div>
+  <div class="card">
+    <h2>Daten</h2>
+    <p class="muted" style="margin-top:0">Die Daten werden online gespeichert (Neon-Datenbank in Frankfurt) und sind auf allen angemeldeten Geräten gleich. Ein Backup als Datei ist am Renntag trotzdem sinnvoll.</p>
+    <div class="row">
+      <button class="b p" id="dBackup">Backup speichern (.json)</button>
+      <button class="b" id="dRestore">Backup laden</button>
+      <button class="b d" id="dTimes">Alle Zeiten löschen</button>
+      <button class="b d" id="dAll">Alles löschen (neues Jahr)</button>
+    </div>
+  </div>
+</section>
+</main>
+<input type="file" id="fileIn" accept=".json,.csv,.txt" hidden>
+<div class="toast" id="toast"></div>
+
+<div id="wpBox" class="wpBox" style="display:none"><div class="wpIn" id="wpIn"></div></div>
+<div id="pdfDoc"></div>
+<script>
+const LOGO_K='data:image/jpeg;base64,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';
+const LOGO_JUBLA='data:image/jpeg;base64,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';
+// QR-Code-Generator (Byte-Modus, Fehlerkorrektur M, Version 1–10), offline, nach dem Verfahren von Nayuki
+const QR=(()=>{
+  const ECC=[-1,10,16,26,18,24,16,18,22,22,26],NB=[-1,1,1,1,2,2,4,4,4,5,5];
+  const rawMod=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const dataCw=v=>Math.floor(rawMod(v)/8)-ECC[v]*NB[v];
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+  function rsDiv(d){const r=Array(d-1).fill(0).concat([1]);let root=1;for(let i=0;i<d;i++){for(let j=0;j<r.length;j++){r[j]=mul(r[j],root);if(j+1<r.length)r[j]^=r[j+1]}root=mul(root,2)}return r}
+  function rsRem(data,div){const r=div.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r}
+  function encode(text){
+    const bytes=[...new TextEncoder().encode(text)];
+    let v=1;while(v<=10&&4+(v<10?8:16)+bytes.length*8>dataCw(v)*8)v++;
+    if(v>10)throw new Error('Text zu lang für QR-Code');
+    const bits=[],app=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+    app(4,4);app(bytes.length,v<10?8:16);bytes.forEach(b=>app(b,8));
+    const cap=dataCw(v)*8;app(0,Math.min(4,cap-bits.length));app(0,(8-bits.length%8)%8);
+    for(let p=0xEC;bits.length<cap;p^=0xEC^0x11)app(p,8);
+    const data=[];for(let i=0;i<bits.length;i+=8)data.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+    const nb=NB[v],el=ECC[v],raw=Math.floor(rawMod(v)/8),nShort=nb-raw%nb,sLen=Math.floor(raw/nb),div=rsDiv(el),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sLen-el+(i<nShort?0:1));k+=d.length;const e=rsRem(d,div);if(i<nShort)d.push(0);blocks.push(d.concat(e))}
+    const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sLen-el||j>=nShort)all.push(b[i])});
+    const size=v*4+17,m=[...Array(size)].map(()=>Array(size).fill(false)),fn=[...Array(size)].map(()=>Array(size).fill(false));
+    const set=(x,y,d)=>{m[y][x]=d;fn[y][x]=true};
+    for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!==2&&d!==4)}};
+    finder(3,3);finder(size-4,3);finder(3,size-4);
+    const ap=[];if(v>1){const n=Math.floor(v/7)+2,step=Math.floor((v*8+n*3+5)/(n*4-4))*2;for(let i=0,p=size-7;i<n-1;i++,p-=step)ap.unshift(p);ap.unshift(6)}
+    const L=ap.length-1;
+    ap.forEach((a,i)=>ap.forEach((b,j)=>{if((i===0&&j===0)||(i===0&&j===L)||(i===L&&j===0))return;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+    const format=mask=>{const d=mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)!==0;
+      for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+      for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+    format(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;
+      for(let i=0;i<18;i++){const bt=((b>>>i)&1)!==0,a=size-11+i%3,c=Math.floor(i/3);set(a,c,bt);set(c,a,bt)}}
+    let bi=0;
+    for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+      for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+        if(!fn[y][x]&&bi<all.length*8){m[y][x]=((all[bi>>>3]>>>(7-(bi&7)))&1)!==0;bi++}}}
+    const MF=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+    const doMask=k=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!fn[y][x]&&MF[k](x,y)===0)m[y][x]=!m[y][x]};
+    const penalty=()=>{let p=0,dark=0;
+      for(let a=0;a<2;a++)for(let i=0;i<size;i++){let run=1;for(let j=1;j<size;j++){const c=a?m[j][i]:m[i][j],q=a?m[j-1][i]:m[i][j-1];if(c===q){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=m[y][x];if(c===m[y][x+1]&&c===m[y+1][x]&&c===m[y+1][x+1])p+=3}
+      m.forEach(r=>r.forEach(c=>{if(c)dark++}));p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;return p};
+    let best=0,bestP=Infinity;
+    for(let k=0;k<8;k++){doMask(k);format(k);const p=penalty();if(p<bestP){bestP=p;best=k}doMask(k)}
+    doMask(best);format(best);
+    return m;
+  }
+  // SVG mit 4 Modulen Ruhezone
+  function svg(text){const m=encode(text),n=m.length,q=4;let d='';
+    m.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+  return {encode,svg};
+})();
+const KEY='kc-cache';
+const STATIC_IDS=new Set([...document.querySelectorAll('[id]')].map(e=>e.id));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chf=n=>'CHF '+Number(n||0).toFixed(2);
+
+// Vorlage aus «Speakerplan Kristallcup 2025» und «Speaker-Informationen 2025».
+// Wird nur beim ersten Start oder mit «Auf Vorlage zurücksetzen» geladen; danach ist alles in der App editierbar.
+// Die Speaker-Vorlage (mit Namen) liegt nur in der Datenbank (S.spkVorlage), nicht im öffentlichen Code.
+function defaultSpeaker(){try{if(S&&S.spkVorlage)return JSON.parse(JSON.stringify(S.spkVorlage))}catch(_){}return {alle:5,plan:[],werbung:[],fakten:[],jahre:{}}}
+function defaults(){
+  return {
+    jahr:2027, datum:'', web:'https://www.jubla-bischofszell.ch/kristallcup', wertung:'sum', nrK:1, nrE:1,
+    fees:{Kv:5,Kt:8,Ev:10,Et:10},
+    // Jahrgänge 2026 um ein Jahr verschoben
+    kats:[{id:'k1',name:'Kat 1',von:2018,bis:2020},{id:'k2',name:'Kat 2',von:2016,bis:2017},{id:'k3',name:'Kat 3',von:2013,bis:2015}],
+    people:[]
+  };
+}
+$('hLogo').src=LOGO_JUBLA;
+// Seifenkisten der Jubla (aus der Zeitmessung 2026). Testzeiten jedes Jahr neu erfassen.
+const KISTEN_START=['Grün Sutter','Weiss','Zebra','Ferrari','Zitrone','Brezeli','Appenzeller','Blume','Feuer'];
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){S=defaults()}
+function fixS(){
+if(!S.speaker)S.speaker=defaultSpeaker();
+if(S.web==null)S.web=defaults().web;
+if(!Array.isArray(S.kisten))S.kisten=KISTEN_START.map((n,i)=>({id:'x'+i,name:n,t:['','',''],korr:0}));
+if(S.kGew==null)S.kGew=0.5;
+if(+S.nrE===201)S.nrE=1; // Erwachsene haben neu eigene Nummern ab 1
+if(!S.nrEab1){ // bisherige Erwachsenen-Nummern ab 201 einmalig auf 1, 2, 3 … verschieben (nur wenn alle ≥ 201)
+  const ad=S.people.filter(p=>p.rennen==='E'&&p.nr!=null);
+  if(ad.length&&ad.every(p=>+p.nr>=201))ad.forEach(p=>p.nr=+p.nr-200);
+  S.nrEab1=1;
+}
+const SPK_KURZ={};
+['fakten','werbung'].forEach(k=>{if(Array.isArray(S.speaker[k]))S.speaker[k]=S.speaker[k].map(t=>SPK_KURZ[t]||t)});
+}
+fixS();
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){localSave();onDiff()}
+// ---------- Online: Anmeldung (Code per Mail) und Datenbank ----------
+// Die App arbeitet weiter mit S wie bisher. save() vergleicht S mit dem zuletzt bekannten Stand
+// und schickt nur geänderte Felder an die API. Neues von anderen Geräten wird alle paar Sekunden abgeholt.
+// Fällt das Internet aus, bleiben Änderungen in der Warteschlange und werden später gesendet.
+const API='https://br-dawn-shape-bgvdjbxy-api.compute.c-9.eu-central-1.aws.neon.tech';
+const LS={tok:'kc-token',me:'kc-me',rev:'kc-rev',base:'kc-base',q:'kc-queue'};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const ON={tok:lsGet(LS.tok,''),me:lsGet(LS.me,null),rev:lsGet(LS.rev,0),base:lsGet(LS.base,{p:{},s:{}}),q:lsGet(LS.q,{p:{},s:{}}),
+  ready:false,busy:false,net:true,timer:null,pollT:null,dirty:false,lastOk:0};
+const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
+function onPersist(){lsSet(LS.rev,ON.rev);lsSet(LS.base,ON.base);lsSet(LS.q,ON.q)}
+const qCount=()=>Object.keys(ON.q.p).length+Object.keys(ON.q.s).length;
+
+async function apiCall(path,body){
+  let r;
+  try{r=await fetch(API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(ON.tok?{authorization:'Bearer '+ON.tok}:{})},body:body?JSON.stringify(body):undefined})}
+  catch(e){const err=new Error('Keine Verbindung zum Server.');err.net=true;throw err}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const err=new Error(d.message||('Fehler '+r.status));err.status=r.status;err.code=d.error;throw err}
+  return d;
+}
+
+// Unterschiede zwischen S und dem bekannten Stand in die Warteschlange legen
+function onDiff(){
+  if(!ON.ready)return;
+  const seen=new Set();
+  for(const p of S.people){
+    if(!p.id)p.id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    seen.add(p.id);
+    const js=JSON.stringify(p),bjs=ON.base.p[p.id];
+    if(bjs===js)continue;
+    const old=bjs?JSON.parse(bjs):{},patch={};
+    for(const k of new Set([...Object.keys(old),...Object.keys(p)]))if(JSON.stringify(old[k])!==JSON.stringify(p[k]))patch[k]=clone(p[k]);
+    const cur=ON.q.p[p.id];
+    ON.q.p[p.id]={patch:{...(cur&&cur.patch||{}),...patch}};
+    ON.base.p[p.id]=js;
+  }
+  for(const id of Object.keys(ON.base.p))if(!seen.has(id)){ON.q.p[id]={del:true};delete ON.base.p[id]}
+  for(const k of Object.keys(S)){if(k==='people')continue;const js=JSON.stringify(S[k]);if(ON.base.s[k]!==js){ON.q.s[k]=clone(S[k]);ON.base.s[k]=js}}
+  for(const k of Object.keys(ON.base.s))if(!(k in S)){ON.q.s[k]=null;delete ON.base.s[k]}
+  onPersist();
+  if(qCount()){clearTimeout(ON.timer);ON.timer=setTimeout(onPush,250)}
+  onStatus();
+}
+
+async function onPush(){
+  if(ON.busy||!ON.ready)return;
+  const ids=Object.keys(ON.q.p),sk=Object.keys(ON.q.s);
+  if(!ids.length&&!sk.length){onStatus();return}
+  ON.busy=true;
+  const sentP={...ON.q.p},sentS={...ON.q.s};
+  try{
+    await apiCall('/sync',{people:ids.map(id=>({id,...sentP[id]})),settings:sentS});
+    for(const id of ids)if(ON.q.p[id]===sentP[id])delete ON.q.p[id];
+    for(const k of sk)if(ON.q.s[k]===sentS[k])delete ON.q.s[k];
+    ON.net=true;ON.lastOk=Date.now();onPersist();
+  }catch(e){if(e.status===401)return onExpired();ON.net=!e.net;if(!e.net)toast(e.message)}
+  finally{ON.busy=false;onStatus();if(qCount()){clearTimeout(ON.timer);ON.timer=setTimeout(onPush,ON.net?300:5000)}}
+}
+
+// Daten vom Server übernehmen (full: alles neu, sonst nur Änderungen)
+function onApply(d){
+  let ch=false;
+  if(d.full){
+    const pend=ON.q;
+    ON.base={p:{},s:{}};
+    const people=d.people.filter(x=>!x.deleted).map(x=>x.data);
+    people.forEach(p=>ON.base.p[p.id]=JSON.stringify(p));
+    const st=d.settings||{};
+    Object.keys(st).forEach(k=>{if(k!=='people')ON.base.s[k]=JSON.stringify(st[k])});
+    S={...defaults(),...st,people};
+    fixS();
+    // eigene, noch nicht gesendete Änderungen wieder obendrauf
+    for(const [id,x] of Object.entries(pend.p)){
+      const i=S.people.findIndex(p=>p.id===id);
+      if(x.del){if(i>=0)S.people.splice(i,1)}
+      else if(i>=0)S.people[i]={...S.people[i],...x.patch};
+      else S.people.push({...x.patch,id});
+    }
+    for(const [k,v] of Object.entries(pend.s))S[k]=v;
+    ON.q={p:{},s:{}};
+    ch=true;
+  }else{
+    for(const x of d.people){
+      const i=S.people.findIndex(p=>p.id===x.id);
+      if(x.deleted){if(i>=0){S.people.splice(i,1);ch=true}delete ON.base.p[x.id];delete ON.q.p[x.id];continue}
+      const pend=ON.q.p[x.id];
+      if(pend&&pend.del)continue;
+      const obj=pend&&pend.patch?{...x.data,...pend.patch}:x.data;
+      const js=JSON.stringify(obj);
+      if(i<0){S.people.push(obj);ch=true}
+      else if(JSON.stringify(S.people[i])!==js){S.people[i]=obj;ch=true}
+      ON.base.p[x.id]=js;
+    }
+    if(d.settings)for(const k of Object.keys(d.settings)){
+      if(k==='people'||k in ON.q.s)continue;
+      const js=JSON.stringify(d.settings[k]);
+      if(JSON.stringify(S[k])!==js){S[k]=d.settings[k];ch=true}
+      ON.base.s[k]=js;
+    }
+  }
+  ON.rev=d.rev;
+  if(d.full)onDiff();else onPersist();
+  if(ch){localSave();onRender()}
+}
+
+async function onPull(full){
+  if(!ON.ready&&!full)return;
+  try{
+    const d=await apiCall('/changes?since='+(full?0:ON.rev));
+    ON.net=true;ON.lastOk=Date.now();
+    onApply(d);
+  }catch(e){
+    if(e.status===401)return onExpired();
+    if(e.status===403){ON.me={...(ON.me||{}),role:null};lsSet(LS.me,ON.me);return onGate()}
+    ON.net=false;
+  }finally{onStatus()}
+}
+function onPoll(){
+  clearTimeout(ON.pollT);
+  ON.pollT=setTimeout(async()=>{if(ON.ready&&!ON.busy)await onPull(false);if(qCount())onPush();onPoll()},document.hidden?30000:4000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON.ready){onPull(false);onPoll()}});
+window.addEventListener('online',()=>{if(ON.ready){onPush();onPull(false)}});
+
+// Neu zeichnen, ohne jemandem das Eingabefeld unter den Fingern wegzuziehen
+function onRender(){
+  const a=document.activeElement;
+  if(a&&a.matches&&a.matches('input,textarea,select')&&!STATIC_IDS.has(a.id)){ON.dirty=true;return}
+  const st=a&&a.id&&a.matches('input,textarea')?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
+  render();
+  if(st){const b=$(st.id);if(b&&document.activeElement!==b){b.focus();try{b.setSelectionRange(st.s,st.e)}catch(_){}}}
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{
+  const a=document.activeElement;
+  if(ON.dirty&&!(a&&a.matches&&a.matches('input,textarea,select')&&!STATIC_IDS.has(a.id))){ON.dirty=false;onRender()}
+},80));
+
+function onStatus(){
+  const el=$('netStat');if(!el)return;
+  const n=qCount();
+  let cls='ok',txt='Gespeichert';
+  if(!ON.net){cls='off';txt=n?'Offline – '+(n>1?n+' Änderungen warten':'1 Änderung wartet'):'Offline'}
+  else if(n||ON.busy){cls='busy';txt='Speichert …'}
+  el.className='netStat '+cls;el.querySelector('b').textContent=txt;
+  el.title=ON.lastOk?'Zuletzt synchronisiert: '+new Date(ON.lastOk).toLocaleTimeString('de-CH'):'';
+}
+
+// ---------- Anmeldung ----------
+const LOGIN_HTML=`<div class="lgBox">
+  <img class="lgLogo" alt="" id="lgLogo">
+  <h1>Kristallcup <span>Rennbüro</span></h1>
+  <div id="lgStep1">
+    <p>Melde dich mit deiner Mailadresse an. Du bekommst einen Code per Mail.</p>
+    <label>Mailadresse<input id="lgMail" type="email" autocomplete="email" inputmode="email" placeholder="vorname@beispiel.ch"></label>
+    <button class="b p" id="lgSend">Code senden</button>
+  </div>
+  <div id="lgStep2" style="display:none">
+    <p>Wir haben dir einen Code an <b id="lgMailShow"></b> geschickt. Schau auch im Spam-Ordner nach.</p>
+    <label>Code<input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
+    <button class="b p" id="lgVerify">Anmelden</button>
+    <button class="b lgLink" id="lgBack">Andere Mailadresse</button>
+  </div>
+  <div id="lgSetup" style="display:none">
+    <p><b>Erste Einrichtung.</b> Noch hat niemand Zugang. Gib den Setup-Code ein – damit wirst du Admin und kannst danach andere einladen.</p>
+    <label>Setup-Code<input id="lgSetCode" autocomplete="off" placeholder="KC-…"></label>
+    <button class="b p" id="lgSetBtn">Einrichten</button>
+    <button class="b lgLink" data-out>Abmelden</button>
+  </div>
+  <div id="lgNone" style="display:none">
+    <p><b>Kein Zugang.</b> Du bist angemeldet als <b id="lgNoneMail"></b>, aber (noch) nicht für den Kristallcup freigeschaltet. Bitte bei der Rennleitung eine Einladung anfordern.</p>
+    <button class="b" id="lgRetry">Nochmals prüfen</button>
+    <button class="b lgLink" data-out>Abmelden</button>
+  </div>
+  <p class="lgErr" id="lgErr"></p>
+</div>`;
+function lgShow(step){
+  const ov=$('loginOv');ov.style.display='flex';document.body.classList.add('locked');
+  ['lgStep1','lgStep2','lgSetup','lgNone'].forEach(id=>$(id).style.display=id===step?'':'none');
+  $('lgErr').textContent='';
+  const f={lgStep1:'lgMail',lgStep2:'lgCode',lgSetup:'lgSetCode'}[step];
+  if(f)setTimeout(()=>$(f).focus(),30);
+}
+function lgHide(){$('loginOv').style.display='none';document.body.classList.remove('locked')}
+const lgErr=m=>{$('lgErr').textContent=m||''};
+async function lgBusy(btn,fn){btn.disabled=true;lgErr('');try{await fn()}catch(e){lgErr(e.message)}finally{btn.disabled=false}}
+
+function onInitLogin(){
+  const ov=document.createElement('div');ov.id='loginOv';ov.innerHTML=LOGIN_HTML;document.body.appendChild(ov);
+  $('lgLogo').src=LOGO_JUBLA;
+  const send=()=>lgBusy($('lgSend'),async()=>{
+    const email=$('lgMail').value.trim();
+    await apiCall('/login/start',{email});
+    $('lgMailShow').textContent=email;$('lgCode').value='';lgShow('lgStep2');
+  });
+  $('lgSend').onclick=send;
+  $('lgMail').onkeydown=e=>{if(e.key==='Enter')send()};
+  const verify=()=>lgBusy($('lgVerify'),async()=>{
+    const d=await apiCall('/login/verify',{email:$('lgMail').value.trim(),code:$('lgCode').value});
+    ON.tok=d.token;lsSet(LS.tok,d.token);onSetMe(d.me);onGate();
+  });
+  $('lgVerify').onclick=verify;
+  $('lgCode').oninput=e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===6)verify()};
+  $('lgCode').onkeydown=e=>{if(e.key==='Enter')verify()};
+  $('lgBack').onclick=()=>lgShow('lgStep1');
+  $('lgSetBtn').onclick=()=>lgBusy($('lgSetBtn'),async()=>{const d=await apiCall('/setup',{code:$('lgSetCode').value.trim()});onSetMe(d);onGate()});
+  $('lgRetry').onclick=()=>lgBusy($('lgRetry'),async()=>{onSetMe(await apiCall('/me'));onGate()});
+  ov.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>onLogout(true));
+}
+function onSetMe(me){ON.me=me;lsSet(LS.me,me);onUser()}
+function onUser(){
+  const m=ON.me;
+  $('userBox').style.display=m&&m.role?'':'none';
+  if(m)$('userMail').textContent=m.email;
+  $('teamCard').style.display=m&&m.role?'':'none';
+}
+
+// Nach der Anmeldung: Zugang prüfen und Daten laden
+async function onGate(){
+  const m=ON.me;
+  if(!ON.tok)return lgShow('lgStep1');
+  if(!m||!m.role){
+    if(m&&m.setup)return lgShow('lgSetup');
+    $('lgNoneMail').textContent=m?m.email:'';
+    return lgShow('lgNone');
+  }
+  lgHide();onUser();
+  const first=!ON.ready;
+  ON.ready=true;
+  if(first){
+    await onPull(true);
+    checkLoeschung(true);
+    onPoll();
+  }
+}
+function onExpired(){
+  ON.ready=false;clearTimeout(ON.pollT);
+  ON.tok='';lsSet(LS.tok,'');
+  lgShow('lgStep1');lgErr('Deine Anmeldung ist abgelaufen. Bitte neu anmelden.');
+  if(ON.me&&ON.me.email)$('lgMail').value=ON.me.email;
+}
+async function onLogout(force){
+  const n=qCount();
+  if(!force&&n&&!confirm(n+' Änderung'+(n>1?'en sind':' ist')+' noch nicht gespeichert (keine Verbindung). Trotzdem abmelden? Sie gehen verloren.'))return;
+  try{if(ON.tok)await apiCall('/logout',{})}catch(_){}
+  // Auf diesem Gerät keine Teilnehmerdaten zurücklassen
+  [LS.tok,LS.me,LS.rev,LS.base,LS.q,KEY].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});
+  location.reload();
+}
+
+async function onlineStart(){
+  onInitLogin();
+  $('logoutBtn').onclick=()=>onLogout(false);
+  $('tInv').onclick=teamInvite;
+  $('tMail').onkeydown=e=>{if(e.key==='Enter')teamInvite()};
+  onUser();onStatus();
+  if(!ON.tok)return lgShow('lgStep1');
+  if(ON.me&&ON.me.role){
+    // sofort mit den gespeicherten Daten starten, dann im Hintergrund prüfen
+    onGate();
+    try{onSetMe(await apiCall('/me'));if(!ON.me.role){ON.ready=false;onGate()}}
+    catch(e){if(e.status===401)onExpired();else{ON.net=false;onStatus()}}
+    return;
+  }
+  try{onSetMe(await apiCall('/me'));onGate()}
+  catch(e){if(e.status===401)onExpired();else{lgShow('lgStep1');lgErr(e.message)}}
+}
+
+// ---------- Zugänge (Team) ----------
+const ROLLE={owner:'Besitzer/in',admin:'Admin',member:'Mitglied'};
+async function renderTeam(){
+  const box=$('teamList');if(!box||!ON.me||!ON.me.role)return;
+  const adm=ON.me.role==='owner'||ON.me.role==='admin';
+  $('teamInvite').style.display=adm?'':'none';
+  let d;
+  try{d=await apiCall('/team')}catch(e){box.innerHTML='<p class="muted">'+esc(e.message)+'</p>';return}
+  const rows=d.members.map(m=>{
+    const self=m.id===d.me;
+    const role=adm&&m.role!=='owner'&&!self
+      ?`<select onchange="teamRole('${esc(m.id)}',this.value)"><option value="member"${m.role==='member'?' selected':''}>Mitglied</option><option value="admin"${m.role==='admin'?' selected':''}>Admin</option></select>`
+      :esc(ROLLE[m.role]||m.role);
+    const del=adm&&m.role!=='owner'&&!self?`<button class="b sm d" onclick="teamRemove('${esc(m.id)}','${esc(m.email)}')">Entfernen</button>`:'';
+    return `<tr><td>${esc(m.email)}${self?' <span class="pill">du</span>':''}</td><td>${role}</td><td class="muted">aktiv</td><td style="text-align:right">${del}</td></tr>`;
+  });
+  const inv=d.invitations.map(i=>`<tr><td>${esc(i.email)}</td><td>${esc(ROLLE[i.role]||i.role)}</td><td><span class="pill warn">eingeladen</span> <span class="muted" style="font-size:12px">bis ${new Date(i.expires).toLocaleDateString('de-CH')}</span></td>
+    <td style="text-align:right">${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button> <button class="b sm d" onclick="teamCancel('${esc(i.id)}')">Zurückziehen</button>`:''}</td></tr>`);
+  box.innerHTML=`<table><thead><tr><th>Mailadresse</th><th>Rolle</th><th>Status</th><th></th></tr></thead><tbody>${rows.join('')+inv.join('')}</tbody></table>`;
+}
+async function teamInvite(){
+  const email=$('tMail').value.trim();if(!email)return $('tMail').focus();
+  const btn=$('tInv');btn.disabled=true;
+  try{await apiCall('/team/invite',{email,role:$('tRole').value});$('tMail').value='';toast('Einladung an '+email+' gesendet');renderTeam()}
+  catch(e){toast(e.message)}finally{btn.disabled=false}
+}
+async function teamResend(email,role){try{await apiCall('/team/invite',{email,role});toast('Einladung nochmals gesendet')}catch(e){toast(e.message)}}
+async function teamCancel(id){if(!confirm('Einladung zurückziehen?'))return;try{await apiCall('/team/cancel',{id});renderTeam()}catch(e){toast(e.message)}}
+async function teamRemove(id,email){if(!confirm(email+' den Zugang entziehen?'))return;try{await apiCall('/team/remove',{id});toast('Zugang entfernt');renderTeam()}catch(e){toast(e.message)}}
+async function teamRole(id,role){try{await apiCall('/team/role',{id,role});toast('Rolle geändert')}catch(e){toast(e.message)}renderTeam()}
+
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+
+// ---------- Helpers ----------
+function katFor(rennen,jg){
+  if(rennen==='E')return 'E';
+  jg=+jg; if(!jg)return '';
+  const k=S.kats.find(k=>jg>=+k.von&&jg<=+k.bis); return k?k.id:'';
+}
+function katName(id){if(id==='E')return 'Erwachsene';const k=S.kats.find(k=>k.id===id);return k?k.name:'– ohne –'}
+function fee(p){return S.fees[(p.rennen==='E'?'E':'K')+(p.art==='tag'?'t':'v')]}
+const byNr=(a,b)=>(a.nr??1e9)-(b.nr??1e9);
+const rennenName=r=>r==='E'?'Erwachsene':'Kinder';
+function nextNr(rennen){
+  const start=rennen==='E'?+S.nrE:+S.nrK;const used=new Set(S.people.filter(p=>p.nr!=null&&p.rennen===rennen).map(p=>+p.nr));
+  let n=start;while(used.has(n))n++;return n;
+}
+function parseTime(s){
+  s=String(s).trim().replace(',','.'); if(!s)return null;
+  let m=s.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/); if(m)return +m[1]*60+ +m[2];
+  if(/^\d+(\.\d+)?$/.test(s))return +s; return NaN;
+}
+function fmt(t){
+  if(t==null)return '';
+  if(typeof t==='string')return t;
+  return t.toFixed(2);
+}
+// ---------- Seifenkisten-Angleichung (wie Excel «Rennvorbereitung») ----------
+// Schnitt = Mittel der Testfahrten. Faktor = (langsamster Schnitt / Schnitt − 1) × Gewichtung + 1 + Korrektur, auf 3 Stellen.
+// Systemzeit = gemessene Zeit × Faktor (auf Hundertstel). Die langsamste Kiste hat Faktor 1.
+function kAvg(k){const v=(k.t||[]).map(Number).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function kFaktoren(){
+  const avgs=S.kisten.map(kAvg).filter(Boolean),max=avgs.length?Math.max(...avgs):null,m={};
+  S.kisten.forEach(k=>{const a=kAvg(k);m[k.id]=a&&max?Math.round(((max/a-1)*(+S.kGew||0)+1+(+k.korr||0))*1000)/1000:null});
+  return m;
+}
+const kistenAktiv=()=>S.kisten.some(k=>kAvg(k));
+const kName=id=>(S.kisten.find(k=>k.id===id)||{}).name||'';
+// Systemzeit eines Laufs (Status wie DNF bleibt unverändert)
+function sysT(p,l){const t=(p.runs||{})[l];if(typeof t!=='number')return t;const id=(p.kiste||{})[l],f=id&&kFaktoren()[id];return f?Math.round(t*f*100)/100:t}
+const sysRuns=p=>({K1:sysT(p,'K1'),K2:sysT(p,'K2'),E1:sysT(p,'E1')});
+// Anzeige: Systemzeit, darunter klein die gemessene Zeit und die Kiste
+function resSys(p,l){const t=(p.runs||{})[l];if(typeof t!=='number')return resTxt(t);const s=sysT(p,l),id=(p.kiste||{})[l];
+  return id?`${fmt(s)} s <div class="muted" style="font-size:12px">gemessen ${fmt(t)} · ${esc(kName(id))}</div>`:fmt(t)+' s'+(kistenAktiv()?' <div style="font-size:12px;color:var(--warn)">keine Kiste</div>':'')}
+function runsFor(p){return p.rennen==='E'?['E1']:['K1','K2']}
+function result(p){
+  const r=sysRuns(p);
+  if(p.rennen==='E'){const t=r.E1;return {val:typeof t==='number'?t:null,status:typeof t==='string'?t:null}}
+  const a=r.K1,b=r.K2,na=typeof a==='number',nb=typeof b==='number';
+  if(S.wertung==='sum'){
+    if(na&&nb)return {val:a+b};
+    if(typeof a==='string'||typeof b==='string')return {val:null,status:typeof a==='string'?a:b};
+    return {val:null};
+  }
+  if(na||nb)return {val:Math.min(na?a:1e9,nb?b:1e9)};
+  if(typeof a==='string'&&typeof b==='string')return {val:null,status:a};
+  return {val:null};
+}
+
+// ---------- Navigation ----------
+$('nav').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;show(t)};
+function show(t){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  render(); if(t==='zeiten')setTimeout(()=>$('zZeit').focus(),0); if(t==='einstellungen')renderTeam();
+}
+
+// ---------- Anmeldung ----------
+function fillKatSelect(sel,withAuto){
+  sel.innerHTML=(withAuto?'<option value="auto">Automatisch</option>':'')+S.kats.map(k=>`<option value="${k.id}">${esc(k.name)} (${k.von}–${k.bis})</option>`).join('')+'<option value="E">Erwachsene</option>';
+}
+function updKatHint(){
+  const r=$('aRennen').value;$('aKat').disabled=r==='E';
+  if(r==='E')$('aKat').value='E';else if($('aKat').value==='E')$('aKat').value='auto';
+}
+$('aRennen').onchange=updKatHint;
+$('fAnm').onsubmit=e=>{
+  e.preventDefault();
+  const id=$('aId').value;const rennen=$('aRennen').value;
+  let nr=+$('aNr').value||(id?null:nextNr(rennen));
+  const dup=nr&&S.people.find(p=>+p.nr===nr&&p.rennen===rennen&&p.id!==id);
+  if(dup){alert('Startnummer '+nr+' ist bei den '+rennenName(rennen)+'n schon vergeben ('+dup.vor+' '+dup.nach+').');return}
+  const katSel=$('aKat').value;
+  const d={rennen,vor:$('aVor').value.trim(),nach:$('aNach').value.trim(),jg:$('aJg').value,ort:$('aOrt').value.trim(),
+    nr,art:$('aArt').value,bez:$('aBez').value==='1',klasse:$('aKl').value.trim(),hobby:$('aHob').value.trim(),spezielles:$('aSpez').value.trim(),erfahrung:$('aErf').value.trim(),ges:$('aGes').value,katManual:rennen==='K'&&katSel!=='auto'?katSel:''};
+  d.kat=rennen==='E'?'E':(d.katManual||katFor('K',d.jg));
+  if(id){Object.assign(S.people.find(p=>p.id===id),d);toast('Gespeichert')}
+  else{S.people.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),runs:{},...d});toast(d.vor+' hat Startnr. '+nr)}
+  if(rennen==='K'&&!d.kat)alert('Achtung: Jahrgang '+d.jg+' passt in keine Kategorie. Bitte Kategorie wählen oder Einstellungen anpassen.');
+  save();resetForm();render();
+};
+// Auswahl «Schon gefahren?»: immer die letzten 7 Jahre vor dem Renn-Jahr (Einstellungen → Jahr)
+function fillErf(val){
+  const yrs=[...Array(7)].map((_,i)=>String(S.jahr-1-i));
+  const opts=['','noch nie',...yrs];
+  if(val&&!opts.includes(val))opts.push(val); // älteren Wert aus Import/Backup nicht verlieren
+  $('aErf').innerHTML=opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  $('aErf').value=val||'';
+}
+function resetForm(){
+  $('fAnm').reset();fillErf('');$('aId').value='';$('formCard').style.display='none';
+  fillKatSelect($('aKat'),true);updKatHint();
+}
+$('aCancel').onclick=resetForm;
+function edit(id){
+  const p=S.people.find(p=>p.id===id);
+  $('aId').value=p.id;$('aRennen').value=p.rennen;$('aVor').value=p.vor;$('aNach').value=p.nach;$('aJg').value=p.jg;
+  $('aOrt').value=p.ort||'';$('aNr').value=p.nr??'';$('aArt').value=p.art;$('aBez').value=p.bez?'1':'0';$('aKl').value=p.klasse||'';$('aHob').value=p.hobby||'';$('aSpez').value=p.spezielles||'';fillErf(p.erfahrung);$('aGes').value=p.ges||'';
+  updKatHint();$('aKat').value=p.rennen==='E'?'E':(p.katManual||'auto');
+  $('formTitle').textContent='Bearbeiten: '+p.vor+' '+p.nach;$('aSave').textContent='Speichern';$('formCard').style.display='';
+  $('formCard').scrollIntoView({behavior:'smooth',block:'start'});$('aVor').focus();
+}
+function del(id){const p=S.people.find(p=>p.id===id);if(!confirm(p.vor+' '+p.nach+' wirklich löschen?'))return;S.people=S.people.filter(x=>x.id!==id);save();render()}
+function togglePaid(id){const p=S.people.find(p=>p.id===id);p.bez=!p.bez;save();render()}
+
+let tRen='K';
+function renderTeilnehmer(){
+  const cnt=r=>S.people.filter(p=>p.rennen===r).length,ohne=r=>S.people.filter(p=>p.rennen===r&&p.nr==null).length;
+  $('tRen').innerHTML=['K','E'].map(r=>`<button type="button" data-r="${r}" class="${tRen===r?'on':''}">${rennenName(r)} <span class="segN">${cnt(r)}</span>${ohne(r)?` <span class="pill warn" title="ohne Startnummer">${ohne(r)} ohne Nr.</span>`:''}</button>`).join('');
+  const f=$('tFilter');let fv=f.value;
+  f.innerHTML=(tRen==='K'?'<option value="">Alle Kategorien</option>'+S.kats.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')+'<option value="-">ohne Kategorie</option>':'<option value="">Alle Erwachsenen</option>')+'<option value="nr">⚠ ohne Startnummer</option>';
+  f.value=fv;if(f.value!==fv)f.value='';fv=f.value;
+  const q=$('tSuche').value.toLowerCase();
+  const list=S.people.filter(p=>p.rennen===tRen&&(!fv||(fv==='nr'?p.nr==null:fv==='-'?!p.kat:p.kat===fv))&&(!q||(p.vor+' '+p.nach+' '+p.ort+' '+(p.nr??'')).toLowerCase().includes(q))).sort((a,b)=>(a.nr!=null)-(b.nr!=null)||byNr(a,b));
+  $('tCount').textContent=list.length+' von '+cnt(tRen)+' '+(tRen==='E'?'Erwachsenen':'Kindern');
+  $('tBody').innerHTML=list.map(p=>`<tr${p.nr==null?' class="noNr"':''}><td class="num"><b>${p.nr??'<span class="pill warn">keine</span>'}</b></td><td>${esc(p.vor)} ${esc(p.nach)}</td><td class="num">${esc(p.jg)}</td>
+    <td>${p.kat?esc(katName(p.kat)):'<span class="pill warn">ohne</span>'}</td><td>${esc(p.ort)}</td>
+    <td>${p.art==='tag'?'Renntag':'Voranmeldung'}</td>
+    <td><span class="pill ${p.bez?'ok':'warn'}" style="cursor:pointer" onclick="togglePaid('${p.id}')">${p.bez?'bezahlt':'offen'}</span></td>
+    <td class="noprint" style="white-space:nowrap"><button class="b sm" onclick="edit('${p.id}')">Bearbeiten</button> <button class="b sm d" onclick="del('${p.id}')">✕</button></td></tr>`).join('')
+    ||'<tr><td colspan="8" class="muted">Noch keine Anmeldungen – Import über «CSV importieren».</td></tr>';
+}
+$('tSuche').oninput=renderTeilnehmer;$('tFilter').onchange=renderTeilnehmer;
+$('tRen').onclick=e=>{const b=e.target.closest('button');if(b){tRen=b.dataset.r;renderTeilnehmer()}};
+
+// ---------- Startnummer vergeben: vorhandene Anmeldungen suchen und Nummer eintragen ----------
+let vgSel=0,vgPicked=false;
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let vgRen='A'; // A = alle, K = Kinder, E = Erwachsene
+const vgIn=p=>vgRen==='A'||p.rennen===vgRen;
+function vgMatches(){
+  const q=norm($('vgSuche').value).trim(),byName=(a,b)=>norm(a.nach+' '+a.vor).localeCompare(norm(b.nach+' '+b.vor));
+  if(!q)return S.people.filter(p=>p.nr==null&&vgIn(p)).sort(byName); // ohne Suche: alle, denen die Nummer noch fehlt
+  const terms=q.split(/\s+/);
+  return S.people.filter(p=>{if(!vgIn(p))return false;const h=norm(p.vor+' '+p.nach+' '+(p.ort||'')+' '+(p.jg||'')+' '+(p.nr??''));return terms.every(t=>h.includes(t))})
+    .sort((a,b)=>(a.nr!=null)-(b.nr!=null)||byName(a,b)).slice(0,8);
+}
+function renderVergabe(){
+  const ohne=S.people.filter(p=>p.nr==null).length;
+  // Signal überall: Zähler in der Karte, Badge im Menü, Rahmenfarbe
+  $('vgStat').innerHTML=ohne?`<span class="vgBig">${ohne} ohne Startnummer</span>`:(S.people.length?'<span class="vgDone">✔ Alle haben eine Startnummer</span>':'');
+  $('navOhne').textContent=ohne||'';$('navOhne').style.display=ohne?'':'none';
+  $('vgCard').style.borderColor=ohne?'var(--warn)':(S.people.length?'var(--ok)':'');
+  const oh=r=>S.people.filter(p=>p.nr==null&&(r==='A'||p.rennen===r)).length;
+  $('vgRen').innerHTML=[['K','Kinder'],['E','Erwachsene'],['A','Alle']].map(([r,l])=>`<button type="button" data-r="${r}" class="${vgRen===r?'on':''}">${l}${oh(r)?` <span class="segN" style="background:#fdf0e1;color:var(--warn)" title="ohne Startnummer">${oh(r)}</span>`:''}</button>`).join('');
+  const q=$('vgSuche').value.trim(),m=vgMatches();
+  if(!q&&!oh(vgRen)){$('vgList').innerHTML=ohne?`<div class="muted" style="margin:6px 0">Hier haben alle eine Startnummer.</div>`:'';return}
+  vgSel=Math.min(vgSel,Math.max(0,m.length-1));
+  $('vgList').innerHTML=(q?'':`<div class="muted" style="margin:4px 0 2px">Noch ohne Startnummer – anklicken oder Namen eintippen:</div>`)
+    +`<div style="${q?'':'max-height:340px;overflow:auto'}">`+m.map((p,i)=>`<div class="vgRow${i===vgSel&&(q||vgPicked)?' sel':''}" onclick="vgPick(${i})">
+      <div style="flex:1;min-width:200px"><b style="font-size:18px">${esc(p.vor)} ${esc(p.nach)}</b>
+        <div class="muted">${p.jg?'Jg. '+esc(p.jg)+' · ':''}${p.ort?esc(p.ort)+' · ':''}${p.rennen==='E'?'Erwachsene':esc(katName(p.kat))} · ${p.art==='tag'?'Renntag':'Voranmeldung'}</div></div>
+      ${p.nr!=null?`<span class="pill ok">Nr. ${p.nr}</span>`:'<span class="pill warn">keine Nr.</span>'}
+      <span class="pill ${p.bez?'ok':'warn'}">${p.bez?'bezahlt':'offen'}</span>
+      ${i===vgSel&&(q||vgPicked)?`<span class="row" onclick="event.stopPropagation()">
+        <input id="vgNr" type="number" min="1" placeholder="Nr." value="${p.nr??''}" style="width:110px;font-size:20px;font-weight:700">
+        <label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" id="vgBez" ${p.bez?'checked':''}> bezahlt</label>
+        <button class="b p" onclick="vgSave()">Speichern ⏎</button></span>`:''}
+    </div>`).join('')+'</div>'
+    +(m.length||!q?'':'<div class="muted" style="padding:8px 0">Keine Anmeldung gefunden.</div>');
+}
+function vgPick(i){vgSel=i;vgPicked=true;renderVergabe();setTimeout(()=>{const n=$('vgNr');if(n){n.focus();n.select()}},0)}
+function vgSave(){
+  const p=vgMatches()[vgSel];if(!p)return;
+  const v=$('vgNr').value.trim(),nr=+v;
+  if(!v||!(nr>0)||nr%1){toast('Bitte Startnummer eintippen');$('vgNr').focus();return}
+  const dup=S.people.find(x=>x.nr!=null&&+x.nr===nr&&x.rennen===p.rennen&&x.id!==p.id);
+  if(dup){alert('Startnummer '+nr+' ist bei den '+rennenName(p.rennen)+'n schon vergeben an '+dup.vor+' '+dup.nach+'.');$('vgNr').focus();$('vgNr').select();return}
+  p.nr=nr;p.bez=$('vgBez').checked;save();
+  toast(`${p.vor} ${p.nach}: Startnr. ${nr}${p.bez?'':' · noch nicht bezahlt'}`);
+  $('vgSuche').value='';vgSel=0;vgPicked=false;render();$('vgSuche').focus();
+}
+$('vgSuche').oninput=()=>{vgSel=0;vgPicked=false;renderVergabe()};
+$('vgRen').onclick=e=>{const b=e.target.closest('button');if(b){vgRen=b.dataset.r;vgSel=0;vgPicked=false;renderVergabe();$('vgSuche').focus()}};
+$('vgSuche').onkeydown=e=>{
+  const n=vgMatches().length;
+  if(e.key==='ArrowDown'){e.preventDefault();vgSel=Math.min(n-1,vgSel+1);renderVergabe()}
+  else if(e.key==='ArrowUp'){e.preventDefault();vgSel=Math.max(0,vgSel-1);renderVergabe()}
+  else if(e.key==='Enter'){e.preventDefault();if(n)vgPick(vgSel)}
+  else if(e.key==='Escape'){$('vgSuche').value='';renderVergabe()}
+};
+document.addEventListener('keydown',e=>{
+  if(e.target.id!=='vgNr')return;
+  if(e.key==='Enter'){e.preventDefault();vgSave()}
+  else if(e.key==='Escape'){$('vgSuche').focus()}
+});
+
+// ---------- Rennablauf / Zeitmessung ----------
+// Kinder und Erwachsene haben je eigene Startnummern (beide ab 1): immer mit Rennen suchen
+function personByNr(nr,r){return S.people.find(p=>p.nr!=null&&+p.nr===+nr&&(!r||p.rennen===r))}
+const curRen=()=>$('zLauf').value==='E1'?'E':'K';
+function laufOk(p,lauf){return lauf==='E1'?p.rennen==='E':p.rennen==='K'}
+function starters(){const l=$('zLauf').value;return S.people.filter(p=>p.nr!=null&&laufOk(p,l)).sort(byNr)}
+let curNr=null;
+// Hundertstel -> Sekunden. "4867" = 48.67 s. Mit Punkt/Komma/Doppelpunkt wird es als Sekunden gelesen.
+function parseHund(s){
+  s=String(s).trim(); if(!s)return null;
+  if(/^\d+$/.test(s))return +s/100;
+  const t=parseTime(s); return t;
+}
+function resTxt(t){return t==null?'<span class="muted">–</span>':typeof t==='string'?'<span class="pill warn">'+t+'</span>':fmt(t)+' s'}
+function rankInKat(p){
+  const {ok}=ranking(p.kat);const x=ok.find(x=>x.p.id===p.id);return x?x.rank+'. von '+ok.length:null;
+}
+function firstOpen(){const l=$('zLauf').value,st=starters();const o=st.find(p=>p.runs[l]==null);return (o||st[st.length-1]||{}).nr??null}
+// Ist für diesen Lauf schon etwas erfasst, steht es im Eingabefeld (markiert, also direkt überschreibbar)
+let curKiste='';
+function setCur(nr){curNr=nr;
+  {const q=personByNr(curNr,curRen()),kk=(q&&q.kiste)||{},l=$('zLauf').value;curKiste=kk[l]||kk.K1||kk.K2||kk.E1||''}
+  renderZeiten();
+  const p=personByNr(curNr,curRen()),v=p&&p.runs?p.runs[$('zLauf').value]:null;
+  $('zZeit').value=typeof v==='number'?String(Math.round(v*100)):'';
+  $('zZeit').placeholder=typeof v==='string'?v:'';
+  zConv();setTimeout(()=>{$('zZeit').focus();$('zZeit').select()},0)}
+function step(d){const st=starters();if(!st.length)return;let i=st.findIndex(p=>+p.nr===+curNr);i=Math.max(0,Math.min(st.length-1,i+d));setCur(st[i].nr)}
+$('zPrev').onclick=()=>step(-1);$('zNext').onclick=()=>step(1);
+$('zLauf').onchange=()=>setCur(firstOpen());
+$('zJump').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const p=personByNr(e.target.value,curRen())||personByNr(e.target.value);
+  if(!p){toast('Startnr. unbekannt');return}
+  if(!laufOk(p,$('zLauf').value)){$('zLauf').value=p.rennen==='E'?'E1':($('zLauf').value==='E1'?'K1':$('zLauf').value)}
+  e.target.value='';setCur(p.nr)}};
+function zConv(){
+  const v=$('zZeit').value,t=parseHund(v);
+  $('zConv').textContent=!v?($('zZeit').placeholder?'= '+$('zZeit').placeholder:'= – Sek.'):(t==null||isNaN(t)||t<=0)?'ungültig':'= '+fmt(t)+' Sek.';
+  $('zConv').style.color=(v&&(isNaN(t)||t<=0))?'var(--bad)':'';
+  renderKisteWahl();
+}
+function renderKisteWahl(){
+  const box=$('zKiste');if(!kistenAktiv()){box.innerHTML='';box.style.display='none';return}
+  box.style.display='';const F=kFaktoren(),t=parseHund($('zZeit').value),f=curKiste&&F[curKiste];
+  box.innerHTML='<span class="muted" style="font-size:12px;margin-right:2px">Seifenkiste</span>'
+    +S.kisten.filter(k=>F[k.id]).map(k=>`<button type="button" class="kChip${k.id===curKiste?' on':''}" onclick="kWahl('${k.id}')">${esc(k.name)} <small>×${F[k.id].toFixed(3)}</small></button>`).join('')
+    +(f&&t>0?`<span class="kSys">Systemzeit <b>${fmt(Math.round(t*f*100)/100)} s</b></span>`:(!curKiste?'<span class="kNeed">Kiste wählen</span>':''));
+}
+function kWahl(id){curKiste=curKiste===id?'':id;renderKisteWahl();$('zZeit').focus()}
+$('zZeit').oninput=zConv;
+$('zZeit').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();step(1)}if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();step(-1)}};
+function setRun(val){
+  const p=personByNr(curNr,curRen()),lauf=$('zLauf').value;
+  if(!p||!laufOk(p,lauf)){toast('Keine Person ausgewählt');return}
+  const old=p.runs[lauf];
+  if(old!=null&&val!=null&&old!==val&&!confirm(`${p.vor} ${p.nach} hat schon ${fmt(old)}. Überschreiben mit ${fmt(val)}?`))return;
+  if(typeof val==='number'&&kistenAktiv()&&!curKiste){toast('Bitte zuerst die Seifenkiste wählen');return}
+  p.kiste=p.kiste||{};if(val==null)delete p.kiste[lauf];else if(curKiste)p.kiste[lauf]=curKiste;
+  if(val==null)delete p.runs[lauf];else{p.runs[lauf]=val;lastDone.unshift(p.id);lastDone=[...new Set(lastDone)].slice(0,5)}
+  save();toast(`#${p.nr} ${p.vor}: ${val==null?'gelöscht':fmt(val)}${typeof val==='number'&&sysT(p,lauf)!==val?' → '+fmt(sysT(p,lauf))+' Systemzeit':''}`);
+  if(val==null){setCur(p.nr);return}
+  // weiter mit der tiefsten Startnummer, die in diesem Lauf noch keine Zeit hat
+  const nx=starters().find(x=>x.runs[lauf]==null);
+  setCur(nx?nx.nr:p.nr);
+  if(!nx)toast('Alle Resultate dieses Laufs erfasst ✔');
+}
+let lastDone=[];
+$('fZeit').onsubmit=e=>{e.preventDefault();
+  const t=parseHund($('zZeit').value);
+  if(t==null||isNaN(t)||t<=0){toast('Bitte Resultat in Hundertstel eingeben, z.B. 4867');$('zZeit').focus();return}
+  setRun(Math.round(t*100)/100);
+};
+const moreClose=()=>$('zMore').removeAttribute('open');
+$('zDnf').onclick=()=>{moreClose();setRun('DNF')};$('zDns').onclick=()=>{moreClose();setRun('DNS')};$('zDsq').onclick=()=>{moreClose();setRun('DSQ')};
+$('zDel').onclick=()=>{moreClose();if(confirm('Resultat löschen?'))setRun(null)};
+document.addEventListener('click',e=>{if(!$('zMore').contains(e.target))moreClose()});
+
+function info(l,v){return v?`<div><div class="muted" style="font-size:12px">${l}</div><div style="font-size:17px">${v}</div></div>`:''}
+function renderZeiten(){
+  const lauf=$('zLauf').value,st=starters();
+  if(curNr==null||!st.some(p=>+p.nr===+curNr))curNr=firstOpen();
+  const done=st.filter(p=>p.runs[lauf]!=null).length;
+  {const oh=S.people.filter(p=>p.nr==null&&laufOk(p,lauf)).length;
+   $('zStatus').innerHTML=`${done} von ${st.length} Resultaten erfasst`+(oh?` · <a href="#" class="vgBig" style="font-size:13px;text-decoration:none" onclick="show('teilnehmer');return false">⚠ ${oh} ohne Startnummer – starten nicht</a>`:'');}
+  const p=personByNr(curNr,curRen());
+  $('fZeit').style.display=p?'':'none';
+  if(!p){$('curHead').innerHTML='<p class="muted" style="font-size:18px">Keine Teilnehmenden in diesem Lauf.</p>';$('cur').innerHTML='';}
+  else{
+    const r=p.runs||{},kat=S.kats.find(k=>k.id===p.kat);
+    $('curHead').innerHTML=`
+      <div style="display:flex;gap:18px;align-items:center;margin:8px 0 10px">
+        <div style="font-size:64px;font-weight:800;line-height:1;background:#01543d;color:#fff;border-radius:12px;padding:10px 18px;min-width:120px;text-align:center;font-variant-numeric:tabular-nums">${p.nr}</div>
+        <div>
+          <div style="font-size:30px;font-weight:700;line-height:1.15">${esc(p.vor)} ${esc(p.nach)}</div>
+          <div style="font-size:17px;color:var(--mute)">${esc(katName(p.kat))}${kat?` (Jg. ${kat.von}–${kat.bis})`:''}${p.jg?' · Jahrgang '+esc(p.jg):''}</div>
+        </div>
+      </div>`;
+    $('cur').innerHTML=`
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px">
+        ${info('Wohnort',esc(p.ort))}${info('Geschlecht',esc(p.ges))}${info('Klasse',p.klasse?esc(p.klasse)+'. Klasse':'')}
+        ${info('Schon gefahren',esc(p.erfahrung))}
+        ${p.rennen==='K'?info('1. Lauf',resSys(p,'K1'))+info('2. Lauf',resSys(p,'K2')):info('Resultat',resSys(p,'E1'))}
+      </div>
+      ${p.hobby||p.spezielles?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 18px;margin-top:12px">${info('Das mache ich gerne',p.hobby&&'<span style="white-space:pre-line">'+esc(p.hobby)+'</span>')}${info('Spezielles',p.spezielles&&'<span style="white-space:pre-line">'+esc(p.spezielles)+'</span>')}</div>`:''}
+      ${spkBox(p,lauf,st.findIndex(x=>x.id===p.id))}`;
+  }
+  const i=st.findIndex(x=>+x.nr===+curNr);
+  $('nextList').innerHTML=st.slice(i+1,i+6).map(x=>`<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="setCur(${x.nr})"><b style="width:40px;text-align:right">${x.nr}</b><span style="flex:1">${esc(x.vor)} ${esc(x.nach)}</span><span class="muted">${esc(katName(x.kat))}</span>${x.runs[lauf]!=null?'<span class="pill ok">✔</span>':''}</div>`).join('')||'<span class="muted">Letzte Startnummer erreicht.</span>';
+  const last=lastDone.map(id=>S.people.find(x=>x.id===id)).filter(x=>x&&laufOk(x,lauf)&&x.runs[lauf]!=null);
+  $('lastList').innerHTML=last.map(x=>`<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="setCur(${x.nr})"><b style="width:40px;text-align:right">${x.nr}</b><span style="flex:1">${esc(x.vor)} ${esc(x.nach)}</span><b>${resTxt(sysT(x,lauf))}</b></div>`).join('')||'<span class="muted">Noch nichts erfasst.</span>';
+  const only=$('zOffen').checked;
+  $('zBody').innerHTML=st.filter(x=>!only||x.runs[lauf]==null).map(x=>`<tr style="cursor:pointer${+x.nr===+curNr?';background:#ddf5ea':''}" onclick="setCur(${x.nr})"><td class="num"><b>${x.nr}</b></td><td>${esc(x.vor)} ${esc(x.nach)}</td><td>${esc(katName(x.kat))}</td><td class="num">${resTxt(sysT(x,lauf))}</td></tr>`).join('')
+    ||'<tr><td colspan="4" class="muted">Keine Teilnehmenden in diesem Lauf.</td></tr>';
+  renderKisteWahl();
+}
+$('zOffen').onchange=renderZeiten;
+
+// ---------- Rangliste ----------
+function ranking(katId){
+  const list=S.people.filter(p=>p.kat===katId).map(p=>({p,r:result(p)}));
+  const ok=list.filter(x=>x.r.val!=null).sort((a,b)=>a.r.val-b.r.val);
+  let rank=0,prev=null;ok.forEach((x,i)=>{if(x.r.val!==prev){rank=i+1;prev=x.r.val}x.rank=rank});
+  const rest=list.filter(x=>x.r.val==null).sort((a,b)=>byNr(a.p,b.p));
+  return {ok,rest};
+}
+// Tagesbeste: die drei schnellsten Kinder über alle Kategorien (gleiche Zeit = gleicher Rang)
+const MEDAL={1:'🥇',2:'🥈',3:'🥉'};
+function dayTop3(kids){return kids.map(x=>({...x,rk:1+kids.filter(y=>y.r.val<x.r.val).length})).filter(x=>x.rk<=3)}
+function top3Rows(kids,cls){return dayTop3(kids).map(x=>`<div class="${cls}${x.rk===1?' first':''}"><span class="t3r">${x.rk}. ${MEDAL[x.rk]}</span><span class="t3n">${esc(x.p.vor+' '+x.p.nach)}</span><span class="t3t">${fmt(x.r.val)} s</span><span class="t3k">${esc(katName(x.p.kat))}</span></div>`).join('')}
+function renderRangliste(){
+  $('rMode').textContent='Kristallcup '+S.jahr+' · Kinderrennen gewertet nach '+(S.wertung==='sum'?'Summe beider Läufe':'besserer Zeit');
+  const kids=S.people.filter(p=>p.rennen==='K').map(p=>({p,r:result(p)})).filter(x=>x.r.val!=null).sort((a,b)=>a.r.val-b.r.val);
+  let h='';
+  if(kids.length){const w=kids.filter(x=>x.r.val===kids[0].r.val);
+    h+=`<div class="card winner"><h2>🏆 Tagesbeste Kristallcup ${S.jahr}</h2>${top3Rows(kids,'t3')}</div>`}
+  const cats=[...S.kats.map(k=>k.id),'E'];
+  if(S.people.some(p=>p.rennen==='K'&&!p.kat))cats.push('');
+  for(const c of cats){
+    const {ok,rest}=ranking(c);if(!ok.length&&!rest.length)continue;
+    const kat=S.kats.find(k=>k.id===c);const isE=c==='E';
+    h+=`<div class="card"><h2>${esc(katName(c))}${kat?` <span class="muted" style="font-weight:400">(Jg. ${kat.von}–${kat.bis})</span>`:''}</h2><table><thead><tr><th class="num">Rang</th><th class="num">Nr.</th><th>Name</th><th class="num">Jg.</th><th>Wohnort</th>${isE?'':'<th class="num">1. Lauf</th><th class="num">2. Lauf</th>'}<th class="num">${isE?'Zeit':'Wertung'}</th></tr></thead><tbody>`;
+    const row=(x,rk)=>{const r=sysRuns(x.p);return `<tr class="${rk===1?'rank1':''}"><td class="num">${rk?rk+'.':''}</td><td class="num">${x.p.nr??''}</td><td>${esc(x.p.vor)} ${esc(x.p.nach)}${rk&&rk<=3?' 💎':''}</td><td class="num">${esc(x.p.jg)}</td><td>${esc(x.p.ort)}</td>${isE?'':`<td class="num">${fmt(r.K1)}</td><td class="num">${fmt(r.K2)}</td>`}<td class="num"><b>${x.r.val!=null?fmt(x.r.val):(x.r.status||'<span class="muted">–</span>')}</b></td></tr>`};
+    h+=ok.map(x=>row(x,x.rank)).join('')+rest.map(x=>row(x,0)).join('')+'</tbody></table></div>';
+  }
+  $('rOut').innerHTML=h||'<div class="card muted">Noch keine Teilnehmenden.</div>';
+}
+// Ranglisten-PDF: eigenes A4-Layout, gedruckt über den Browser ("Als PDF speichern" / "Microsoft Print to PDF")
+function buildPdf(){
+  const now=new Date(),stamp=now.toLocaleDateString('de-CH')+' '+now.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
+  const offen=S.people.some(p=>runsFor(p).some(l=>(p.runs||{})[l]==null));
+  const wert=S.wertung==='sum'?'Summe beider Läufe':'bessere Zeit aus zwei Läufen';
+  const head=`<div class="ph"><img class="lg" src="${LOGO_K}" alt=""><div class="tt"><h1>Kristallcup ${esc(S.jahr)}</h1><div class="sub">Seifenkistenrennen · Jubla Bischofszell<br><b>Rangliste</b>${S.datum?' · '+esc(S.datum):''}</div></div>
+    <div class="meta">${offen?'<div class="prov">PROVISORISCH</div><br>':''}Stand ${esc(stamp)}<br>Kinder: ${esc(wert)}${kistenAktiv()?'<br>Zeiten mit Kisten-Angleichung':''}</div><img class="lg" src="${LOGO_JUBLA}" alt=""></div>`;
+  const kids=S.people.filter(p=>p.rennen==='K').map(p=>({p,r:result(p)})).filter(x=>x.r.val!=null).sort((a,b)=>a.r.val-b.r.val);
+  let win='';
+  if(kids.length){const w=kids.filter(x=>x.r.val===kids[0].r.val);
+    win=`<div class="win"><div class="wt">🏆 Tagesbeste – schnellste Zeiten aller Kinder</div>${top3Rows(kids,'t3')}</div>`}
+  const cats=[...S.kats.map(k=>k.id),'E'];
+  if(S.people.some(p=>p.rennen==='K'&&!p.kat))cats.push('');
+  const medal=['','🥇','🥈','🥉'];
+  let blocks=[];
+  for(const c of cats){
+    const {ok,rest}=ranking(c);if(!ok.length&&!rest.length)continue;
+    const kat=S.kats.find(k=>k.id===c),isE=c==='E',best=ok.length?ok[0].r.val:null;
+    const row=(x,rk)=>{const r=sysRuns(x.p),v=x.r.val;
+      const t=l=>{const z=r[l];if(z==null)return '<span class="mute">–</span>';if(typeof z==='string')return z;
+        const b=!isE&&S.wertung!=='sum'&&z===v;return b?`<span class="best">${fmt(z)}</span>`:fmt(z)};
+      return `<tr class="${rk&&rk<=3?'top':''}"><td class="n rk">${rk?rk+'.':''} ${medal[rk]||''}</td><td class="n">${x.p.nr??''}</td><td>${esc(x.p.vor)} ${esc(x.p.nach)}</td>
+        ${isE?'':`<td class="n">${t('K1')}</td><td class="n">${t('K2')}</td>`}
+        <td class="n"><b>${v!=null?fmt(v):esc(x.r.status||'–')}</b></td><td class="n mute">${v!=null&&rk>1?'+'+fmt(v-best):''}</td></tr>`};
+    blocks.push(`<div class="pk">${head}
+      ${blocks.length===0?win:''}
+      <h2><span>${esc(katName(c))}</span><small>${kat?`Jahrgänge ${kat.von}–${kat.bis} · `:''}${ok.length+rest.length} Fahrer</small></h2>
+      <table><thead><tr><th class="n">Rang</th><th class="n">Nr.</th><th>Name</th>${isE?'':'<th class="n">1. Lauf</th><th class="n">2. Lauf</th>'}<th class="n">${isE?'Zeit':'Wertung'}</th><th class="n">Rückstand</th></tr></thead>
+      <tbody>${ok.map(x=>row(x,x.rank)).join('')}${rest.map(x=>row(x,0)).join('')}</tbody></table><!--FOOT--></div>`);
+  }
+  if(!blocks.length)return null;
+  // Kopf nur bei neuer Seite pro Kategorie wiederholen
+  if(!$('rNewPage').checked)blocks=blocks.map((b,i)=>i?b.replace(head,''):b);
+  let qr='';try{qr=S.web?QR.svg(S.web):''}catch(e){}
+  const foot=`<div class="foot">${qr?`<div class="qr">${qr}</div>`:''}<div>${S.web?`<div class="w">${esc(S.web.replace(/^https?:\/\//,'').replace(/\/$/,''))}</div>`:''}<div class="s">Ranglisten, Fotos und Infos zum Kristallcup · erstellt ${esc(stamp)}</div></div></div>`;
+  const nP=$('rNewPage').checked;
+  return blocks.map((b,i)=>b.replace('<!--FOOT-->',nP||i===blocks.length-1?foot:'')).join('');
+}
+$('rPdf').onclick=()=>{
+  const h=buildPdf();if(!h){toast('Noch keine Teilnehmenden');return}
+  const d=$('pdfDoc');d.innerHTML=h;d.classList.toggle('newpage',$('rNewPage').checked);
+  const t=document.title;document.title='Rangliste Kristallcup '+S.jahr;
+  document.body.classList.add('pdfmode');
+  toast('Im Druckfenster «Als PDF speichern» wählen');
+  setTimeout(()=>{window.print();document.title=t;document.body.classList.remove('pdfmode')},50);
+};
+function printSection(id){const s=$(id);s.classList.add('print');window.print();s.classList.remove('print')}
+
+// ---------- Speaker ----------
+const TA='width:100%;font:inherit;padding:6px 8px;border:1px solid #c9ced6;border-radius:6px';
+const splitPara=t=>t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+const splitLines=t=>t.split('\n').map(s=>s.trim()).filter(Boolean);
+// ---------- Mini-Markdown (offline, für den Speakerplan) ----------
+// **fett**, *kursiv* / _kursiv_, ~~durch~~, `code`, [Text](https://…), # Titel, - Liste, 1. Liste, > Zitat.
+// Einfache Zeilenumbrüche bleiben Zeilenumbrüche. Alles wird zuerst escaped – kein fremdes HTML möglich.
+function mdInline(s){
+  return esc(s)
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>')
+    .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g,'$1<i>$2</i>').replace(/(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g,'$1<i>$2</i>')
+    .replace(/~~(.+?)~~/g,'<s>$1</s>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function md(text){
+  const lines=String(text??'').replace(/\r/g,'').split('\n'),out=[];let list=null,para=[];
+  const flushP=()=>{if(para.length){out.push('<p>'+para.map(mdInline).join('<br>')+'</p>');para=[]}};
+  const flushL=()=>{if(list){out.push('<'+list.t+'>'+list.items.map(x=>'<li>'+mdInline(x)+'</li>').join('')+'</'+list.t+'>');list=null}};
+  for(const l of lines){let m;
+    if(!l.trim()){flushP();flushL();continue}
+    if((m=/^\s*(#{1,4})\s+(.*)$/.exec(l))){flushP();flushL();out.push('<h4 class="mdH'+m[1].length+'">'+mdInline(m[2])+'</h4>');continue}
+    if((m=/^\s*[-*•]\s+(.*)$/.exec(l))||(m=/^\s*\d+[.)]\s+(.*)$/.exec(l))){const t=/^\s*\d/.test(l)?'ol':'ul';flushP();if(list&&list.t!==t)flushL();if(!list)list={t,items:[]};list.items.push(m[1]);continue}
+    if((m=/^\s*>\s?(.*)$/.exec(l))){flushP();flushL();out.push('<blockquote>'+mdInline(m[1])+'</blockquote>');continue}
+    flushL();para.push(l);
+  }
+  flushP();flushL();return out.join('');
+}
+function fillPlaceholders(t){
+  const K=S.people.filter(p=>p.rennen==='K').length,E=S.people.filter(p=>p.rennen==='E').length;
+  return t.replace(/\{teilnehmende\}/g,K+E).replace(/\{kinder\}/g,K).replace(/\{erwachsene\}/g,E).replace(/\{voranmeldungen\}/g,S.people.filter(p=>p.art==='vor').length);
+}
+let spkEditMode=false,spkTimer;
+function spkSave(){clearTimeout(spkTimer);spkTimer=setTimeout(()=>{save();toast('Gespeichert')},600)}
+function renderSpeaker(){
+  const sp=S.speaker;
+  const now=new Date(),hm=now.getHours()*60+now.getMinutes();
+  const mins=b=>{const m=/^(\d{1,2})[:.](\d{2})$/.exec(b.zeit||'');return m?+m[1]*60+ +m[2]:null};
+  let nextIdx=sp.plan.findIndex(b=>mins(b)!=null&&mins(b)>=hm-5);
+  $('spkEdit').textContent=spkEditMode?'Fertig bearbeiten':'Ablauf bearbeiten';
+  if(spkEditMode){
+    $('spkPlan').innerHTML=sp.plan.map((b,i)=>`<div style="display:grid;grid-template-columns:80px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)">
+      <input value="${esc(b.zeit)}" placeholder="Zeit" oninput="S.speaker.plan[${i}].zeit=this.value;spkSave()">
+      <div><input value="${esc(b.titel)}" placeholder="Titel" style="${TA};font-weight:600;margin-bottom:6px" oninput="S.speaker.plan[${i}].titel=this.value;spkSave()">
+      <textarea rows="${Math.max(2,b.text.split('\n').length+1)}" style="${TA}" oninput="S.speaker.plan[${i}].text=this.value;spkSave()">${esc(b.text)}</textarea></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="b sm" onclick="planMove(${i},-1)">▲</button><button class="b sm" onclick="planMove(${i},1)">▼</button><button class="b sm d" onclick="planDel(${i})">✕</button></div></div>`).join('')
+      +'<button class="b" style="margin-top:10px" onclick="S.speaker.plan.push({zeit:\'\',titel:\'Neuer Punkt\',text:\'\'});save();renderSpeaker()">Punkt hinzufügen</button>';
+  }else{
+    $('spkPlan').innerHTML=sp.plan.map((b,i)=>`<div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:10px;border-bottom:1px solid var(--line);${i===nextIdx?'background:#fff8de;border-radius:8px':''}">
+      <div style="font-weight:700;font-variant-numeric:tabular-nums;color:${i===nextIdx?'var(--warn)':'var(--acc)'}">${esc(b.zeit)}</div>
+      <div><div style="font-weight:650;font-size:16px">${mdInline(fillPlaceholders(b.titel))}${i===nextIdx?' <span class="pill warn">als Nächstes</span>':''}</div>
+      ${b.text?`<div class="md" style="margin-top:4px">${md(fillPlaceholders(b.text))}</div>`:''}</div></div>`).join('');
+  }
+  if(document.activeElement!==$('spkFakten'))$('spkFakten').value=sp.fakten.join('\n\n');
+  if(document.activeElement!==$('spkWerb'))$('spkWerb').value=sp.werbung.join('\n\n');
+  $('spkAlle').value=sp.alle;
+  {const kidsY=[...new Set(S.people.filter(p=>p.rennen==='K').map(p=>+p.jg).filter(Boolean))].filter(y=>!(sp.jahre[y]&&sp.jahre[y].length)).sort((a,b)=>b-a);
+   $('spkMissing').innerHTML=kidsY.length?`<div class="row" style="margin:0 0 10px;gap:6px;align-items:center"><span class="pill warn">⚠ Jahrgänge ohne Infos:</span>${kidsY.map(y=>`<button class="b sm" onclick="wpOpen('${y}')">${y} · ${S.people.filter(p=>+p.jg===y).length} Fahrer 🌐</button>`).join('')}</div>`:'';}
+  if(!$('spkJahre').contains(document.activeElement))
+    $('spkJahre').innerHTML=Object.keys(sp.jahre).sort((a,b)=>b-a).map(y=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><b style="font-size:16px">${esc(y)}</b> <button class="b sm" onclick="wpOpen('${esc(y)}')">🌐 Vorschläge</button> <button class="b sm" title="Alle Texte dieses Jahres auf 1–2 Sätze kürzen" onclick="jahrKuerzen('${esc(y)}')">✂ kürzen</button></span><span class="muted" style="font-size:12px">${S.people.filter(p=>String(p.jg)===y).length} Fahrer · <a href="#" style="color:var(--bad)" onclick="jahrDel('${esc(y)}');return false">löschen</a></span></div>
+      <textarea rows="${Math.min(10,Math.max(3,sp.jahre[y].length+1))}" style="${TA};font-size:14px" oninput="S.speaker.jahre['${esc(y)}']=splitLines(this.value);spkSave()">${esc(sp.jahre[y].join('\n'))}</textarea></div>`).join('');
+}
+function planMove(i,d){const p=S.speaker.plan,j=i+d;if(j<0||j>=p.length)return;[p[i],p[j]]=[p[j],p[i]];save();renderSpeaker()}
+function planDel(i){if(confirm('Punkt «'+S.speaker.plan[i].titel+'» löschen?')){S.speaker.plan.splice(i,1);save();renderSpeaker()}}
+function jahrKuerzen(y){const a=S.speaker.jahre[y]||[],b=a.map(t=>kuerzen(t)),n=b.filter((t,i)=>t!==a[i]).length;document.activeElement.blur();
+  if(!n){toast('Alle Texte zu '+y+' sind schon kurz');return}
+  if(confirm(n+' Text'+(n>1?'e':'')+' zu '+y+' auf 1–2 Sätze kürzen?')){S.speaker.jahre[y]=b;save();renderSpeaker();toast(n+' Texte gekürzt')}}
+function jahrDel(y){if(confirm('Alle Infos zum Jahr '+y+' löschen?')){delete S.speaker.jahre[y];save();renderSpeaker()}}
+$('spkEdit').onclick=()=>{spkEditMode=!spkEditMode;renderSpeaker()};
+$('spkFakten').oninput=e=>{S.speaker.fakten=splitPara(e.target.value);spkSave()};
+$('spkWerb').oninput=e=>{S.speaker.werbung=splitPara(e.target.value);spkSave()};
+$('spkAlle').onchange=e=>{S.speaker.alle=Math.max(0,+e.target.value||0);save();toast('Gespeichert')};
+$('spkJahrAdd').onclick=()=>{const y=String(+$('spkNeuJahr').value||'');if(!y||y==='0')return;if(!S.speaker.jahre[y])S.speaker.jahre[y]=[];$('spkNeuJahr').value='';save();renderSpeaker()};
+// Text auf 1–2 Sätze kürzen (regelbasiert, offline). Schneidet nie mitten im Satz, nur ganze Nebensätze am Schluss.
+const ABBR=/(?:\b(?:St|Dr|Nr|bzw|ca|Mio|Mrd|Prof|Jh|Abs|Art|Bd|evtl|inkl|max|min|usw|vgl|Hl|Mt|Ft|Co|Inc|Jr|Sr)|\b[IVXLC]+|\b[A-ZÄÖÜa-z]|\d)$/;
+function sentences(t){
+  const out=[];let cur='';
+  for(const part of t.split(/(?<=[.!?])\s+/)){cur+=(cur?' ':'')+part;
+    if(/[.!?]$/.test(part)&&!ABBR.test(part.replace(/[.!?]$/,''))){out.push(cur);cur=''}}
+  if(cur)out.push(cur);return out;
+}
+const NEBEN=/,\s+(?:der|die|das|dem|den|deren|dessen|wobei|nachdem|weil|womit|wodurch|sodass|so dass|was|welche[rsmn]?|nachdem|obwohl|während|nach(?:dem)?|bei dem|bei der|in dem|in der|an dem|an der|mit dem|mit der)\b[^,]*\.$/;
+function kuerzen(t,max=160){
+  let s=String(t).replace(/\s*\([^()]*\)/g,'').replace(/\s*\([^()]*\)/g,'')
+    .replace(/,\s+(?:darunter|davon|unter anderem|einschließlich|inklusive)\b[^,]*,/g,'')
+    .replace(/\s+–\s+(?:darunter|davon|unter anderem)\b[^–]*–/g,'')
+    .replace(/;\s*(\S)/g,(m,c)=>'. '+c.toUpperCase()).replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
+  const ss=sentences(s).map(x=>x.trim()).filter(Boolean).map(x=>/[.!?…]$/.test(x)?x:x+'.');
+  let r=ss[0]||'';
+  while(r.length>max&&NEBEN.test(r))r=r.replace(NEBEN,'.');
+  if(ss[1]&&(r+' '+ss[1]).length<=max)r+=' '+ss[1];
+  return r;
+}
+// Wikipedia-Jahresartikel → Liste von Ereignissen {kat,text,ch}
+const WP_SKIP=/Terror|Anschläge|Unglücksfälle|Katastrophen|Gedenktage|Religion|Wissenschaftspreise|Nobelpreise|Turing/i;
+const WP_CH=/Schweiz|Schweizer|Eidgen|Zürich|Bern\b|Berner|Basel|Genf|Luzern|Lausanne|St\. ?Gallen|Thurgau|Bischofszell|Federer|Wawrinka|SBB|Gotthard|Graubünden|Wallis|Tessin|Lugano|Davos|CERN/i;
+function wpClean(s){
+  return s.replace(/<ref[^>]*\/>/g,'').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g,'').replace(/<!--[\s\S]*?-->/g,'')
+    .replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'')
+    .replace(/\[\[(?:Datei|File|Bild):[^\]]*\]\]/gi,'')
+    .replace(/\{\{0\}\}/g,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/\{\{[^{}]*\}\}/g,'')
+    .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g,'$1').replace(/\[\[([^\]]*)\]\]/g,'$1')
+    .replace(/\[https?:\/\/\S+\s([^\]]*)\]/g,'$1').replace(/\[https?:\/\/\S+\]/g,'')
+    .replace(/'''?/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+}
+function wpParse(wt){
+  const a=wt.indexOf('== Ereignisse ==');if(a<0)return [];
+  const rest=wt.slice(a+16),b=rest.search(/\n==[^=]/),sec=b<0?rest:rest.slice(0,b);
+  const out=[];let kat='',skip=false,parent='';
+  for(const line of sec.split('\n')){
+    const h=/^(={3,})\s*(.+?)\s*\1\s*$/.exec(line);
+    if(h){if(h[1].length===3){kat=h[2];skip=WP_SKIP.test(kat)}else skip=WP_SKIP.test(kat)||WP_SKIP.test(h[2]);continue}
+    if(skip)continue;
+    const m=/^(\*+)\s*(.*)$/.exec(line);if(!m)continue;
+    let t=wpClean(m[2]);
+    if(m[1].length===1){parent=/:\s*$/.test(t)?t:'';if(parent)continue}
+    else if(parent)t=parent+' '+t;
+    if(t.length<25||t.length>280)continue;
+    out.push({kat:kat.replace(/ und Weltgeschehen/,''),text:t,ch:WP_CH.test(t)});
+  }
+  return out;
+}
+// Vorschlagsfenster: Ereignisse eines Jahres von Wikipedia holen und auswählen (braucht Internet)
+const wpCache={};let wpState=null;
+async function wpOpen(y){
+  y=String(y);wpState={y,items:[],sel:new Set(),f:'ch',kurz:true};$('wpBox').style.display='flex';wpRender('Lade Wikipedia-Artikel «'+y+'» …');
+  try{
+    if(!wpCache[y]){
+      const r=await fetch('https://de.wikipedia.org/w/api.php?action=parse&page='+encodeURIComponent(y)+'&prop=wikitext&format=json&formatversion=2&origin=*');
+      const j=await r.json();if(!j.parse)throw new Error('Artikel nicht gefunden');wpCache[y]=wpParse(j.parse.wikitext);
+    }
+    const have=new Set((S.speaker.jahre[y]||[]).map(norm));
+    wpState.items=wpCache[y].map(x=>{const kurz=kuerzen(x.text);return {...x,kurz,have:have.has(norm(x.text))||have.has(norm(kurz))}});
+    if(!wpState.items.some(x=>x.ch))wpState.f='';
+    wpRender();
+  }catch(e){wpRender(null,'Keine Verbindung zu Wikipedia ('+esc(e.message)+'). Die Vorschläge funktionieren nur mit Internet – am besten vor dem Renntag zu Hause holen.')}
+}
+function wpRender(loading,err){
+  const st=wpState,y=st.y,kats=[...new Set(st.items.map(x=>x.kat))];
+  const vis=st.items.map((x,i)=>({...x,i})).filter(x=>st.f==='ch'?x.ch:st.f?x.kat===st.f:true);
+  const btn=(v,l)=>`<button class="b sm${st.f===v?' p':''}" onclick="wpState.f=this.dataset.f;wpRender()" data-f="${esc(v)}">${esc(l)}</button>`;
+  $('wpIn').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">🌐 Wissenswertes aus ${esc(y)}</h2><button class="b sm" onclick="wpClose()">✕ Schliessen</button></div>
+    <div class="muted" style="margin:4px 0 10px">Quelle: <a href="https://de.wikipedia.org/wiki/${encodeURIComponent(y)}" target="_blank" rel="noopener">Wikipedia, Artikel «${esc(y)}»</a> · Häkchen setzen und übernehmen. Danach kannst du die Texte im Speaker-Tab kürzen und kindgerecht formulieren.</div>`
+   +(loading?`<p>${esc(loading)}</p>`:err?`<p style="color:var(--bad)">${err}</p>`:
+    `<label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:8px;font-weight:600"><input type="checkbox" ${st.kurz?'checked':''} onchange="wpState.kurz=this.checked;wpRender()"> ✂ Kurzfassung (1–2 Sätze)</label><div class="row" style="margin-bottom:8px;gap:6px">${btn('ch','🇨🇭 Schweiz ('+st.items.filter(x=>x.ch).length+')')}${btn('','Alle ('+st.items.length+')')}${kats.map(k=>btn(k,k+' ('+st.items.filter(x=>x.kat===k).length+')')).join('')}</div>
+     <div class="wpList">${vis.map(x=>`<label class="wpItem${x.have?' have':''}"><input type="checkbox" ${st.sel.has(x.i)||x.have?'checked':''} ${x.have?'disabled':''} onchange="wpTog(${x.i},this.checked)"><span>${x.ch?'🇨🇭 ':''}${esc(st.kurz?x.kurz:x.text)} <small>· ${esc(x.kat)}${x.have?' · schon übernommen':''}</small></span></label>`).join('')||'<p class="muted" style="padding:10px">Nichts in dieser Auswahl.</p>'}</div>
+     <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="muted" id="wpCnt">${st.sel.size} ausgewählt</span><button class="b p" id="wpTakeBtn" onclick="wpTake()" ${st.sel.size?'':'disabled'}>Übernehmen</button></div>`);
+}
+function wpTog(i,c){if(c)wpState.sel.add(i);else wpState.sel.delete(i);$('wpCnt').textContent=wpState.sel.size+' ausgewählt';$('wpTakeBtn').disabled=!wpState.sel.size}
+function wpTake(){
+  const y=wpState.y,list=S.speaker.jahre[y]||(S.speaker.jahre[y]=[]),have=new Set(list.map(norm));let n=0;
+  [...wpState.sel].sort((a,b)=>a-b).forEach(i=>{const it=wpState.items[i],t=wpState.kurz?it.kurz:it.text;if(!have.has(norm(t))){list.push(t);n++}});
+  save();wpClose();renderSpeaker();toast(n+' Infos zu '+y+' übernommen');
+}
+function wpClose(){$('wpBox').style.display='none'}
+$('wpBox').onclick=e=>{if(e.target.id==='wpBox')wpClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('wpBox').style.display!=='none')wpClose()});
+$('spkReset').onclick=()=>{if(confirm('Speaker-Inhalte auf die Vorlage 2025 zurücksetzen? Deine Änderungen gehen verloren.')){S.speaker=defaultSpeaker();save();renderSpeaker();toast('Vorlage geladen')}};
+$('spkPrint').onclick=()=>{spkEditMode=false;renderSpeaker();printSection('speaker')};
+
+// Zufällige Speaker-Infos beim Fahrer: pro Fahrer und Lauf fest, bis «Andere Infos» gedrückt wird.
+// Bereits gezeigte Infos kommen erst wieder, wenn alle einmal dran waren.
+const spkUsed=new Set(),spkCache={};
+function spkPick(list){
+  if(!list||!list.length)return null;
+  let pool=list.filter(x=>!spkUsed.has(x));
+  if(!pool.length){list.forEach(x=>spkUsed.delete(x));pool=list}
+  const v=pool[Math.floor(Math.random()*pool.length)];spkUsed.add(v);return v;
+}
+function spkFor(p,lauf,idx,fresh){
+  const key=p.id+'|'+lauf;
+  if(fresh||!spkCache[key]){
+    const sp=S.speaker,alle=+sp.alle||0;
+    spkCache[key]={jahr:spkPick(sp.jahre[String(p.jg)]),fakt:spkPick(sp.fakten),werb:alle&&(idx+1)%alle===0?spkPick(sp.werbung):null};
+  }
+  return spkCache[key];
+}
+function spkReroll(){const p=personByNr(curNr,curRen()),lauf=$('zLauf').value,st=starters();if(p){spkFor(p,lauf,st.findIndex(x=>x.id===p.id),true);renderZeiten()}}
+function spkBox(p,lauf,idx){
+  const s=spkFor(p,lauf,idx);
+  const row=(icon,label,txt,bg)=>txt?`<div style="padding:8px 10px;border-radius:8px;background:${bg};margin-top:8px"><div style="font-size:12px;color:var(--mute)">${icon} ${label}</div><div style="font-size:16px">${esc(txt)}</div></div>`:'';
+  return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+    <div class="row" style="justify-content:space-between"><b>🎤 Für den Speaker</b><button class="b sm" onclick="spkReroll()">🎲 Andere Infos</button></div>
+    ${row('📅','Geboren '+esc(p.jg)+' – in diesem Jahr:',s.jahr,'#e8f7f0')}
+    ${row('💎','Kristallcup:',s.fakt,'#f3f0ff')}
+    ${row('📣','Zeit für eine Durchsage:',s.werb,'#fdf0e1')}
+    ${!s.jahr&&!s.fakt&&!s.werb?'<div class="muted" style="margin-top:6px">Keine Speaker-Infos hinterlegt.</div>':''}
+  </div>`;
+}
+
+
+// ---------- Einstellungen ----------
+// Testzeit lesen: «29» oder «29,5» = Sekunden, «2510» = Hundertstel (25.10)
+function parseTest(v){const s=String(v).trim().replace(',','.');if(!s)return '';if(/^\d{1,2}(\.\d*)?$/.test(s))return +s;return parseHund(s)}
+const K_FELDER=['name','t0','t1','t2','korr'];
+function renderKisten(){
+  const ae=document.activeElement,fk=ae&&$('sKisten').contains(ae)?ae.dataset.k:null; // Fokus nach dem Neuzeichnen wiederherstellen
+  const F=kFaktoren();if(document.activeElement!==$('sKGew'))$('sKGew').value=S.kGew;
+  // Schnitt im Rennen: Mittel aller gemessenen Laufzeiten mit dieser Kiste
+  const race=id=>{const v=[];S.people.forEach(p=>Object.entries(p.kiste||{}).forEach(([l,k])=>{if(k===id&&typeof (p.runs||{})[l]==='number')v.push(p.runs[l])}));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const inp=(i,f,val,st)=>`<input data-k="${i}-${f}" value="${val}" style="${st}" inputmode="${f==='name'?'text':'decimal'}" onchange="kUpd(${i},'${f}',this.value)" onkeydown="kKey(event,${i},'${f}')" onfocus="this.select()">`;
+  $('sKisten').innerHTML=S.kisten.map((k,i)=>{const a=kAvg(k),r=race(k.id);return `<tr>
+    <td>${inp(i,'name',esc(k.name),'width:140px')}</td>
+    ${[0,1,2].map(j=>`<td class="num">${inp(i,'t'+j,k.t[j]?fmt(k.t[j]):'','width:78px;text-align:right')}</td>`).join('')}
+    <td class="num">${a?fmt(a):'<span class="muted">–</span>'}</td>
+    <td class="num">${inp(i,'korr',k.korr?String(k.korr):'','width:80px;text-align:right')}</td>
+    <td class="num"><b>${F[k.id]?F[k.id].toFixed(3):'<span class="muted" title="keine Testzeit">–</span>'}</b></td>
+    <td class="num">${r?fmt(r):'<span class="muted">–</span>'}</td>
+    <td class="num">${r&&a?(r-a>0?'+':'')+fmt(r-a):'<span class="muted">–</span>'}</td>
+    <td><button class="b sm d" onclick="kDel(${i})">✕</button></td></tr>`}).join('');
+  if(fk){const el=$('sKisten').querySelector(`[data-k="${fk}"]`);if(el){el.focus();el.select()}}
+}
+function kUpd(i,f,v){const k=S.kisten[i];if(!k)return true;
+  if(f==='name')k.name=v.trim();
+  else if(f==='korr'){const n=+String(v).replace(',','.');if(String(v).trim()&&isNaN(n)){toast('Korrektur ungültig');return false}k.korr=n||0}
+  else{const t=parseTest(v);if(t!==''&&(t==null||isNaN(t)||t<=0)){toast('Testzeit ungültig');return false}k.t[+f.slice(1)]=t===''?'':Math.round(t*100)/100}
+  save();render();return true}
+// Enter / Tab: speichern und ins nächste Feld (Shift = zurück). Nach dem letzten Feld einer Zeile geht es in die nächste Zeile.
+function kKey(e,i,f){
+  if(e.key!=='Enter'&&e.key!=='Tab')return;
+  const n=K_FELDER.length,pos=i*n+K_FELDER.indexOf(f)+(e.shiftKey?-1:1);
+  if(pos<0||pos>=S.kisten.length*n){if(e.key==='Enter'){e.preventDefault();e.target.blur()}return}
+  e.preventDefault();
+  const t=e.target;t.onchange=null;
+  if(!kUpd(i,f,t.value)){t.focus();t.select();return}
+  const el=$('sKisten').querySelector(`[data-k="${Math.floor(pos/n)}-${K_FELDER[pos%n]}"]`);if(el){el.focus();el.select()}
+}
+function kAdd(){S.kisten.push({id:'x'+Date.now().toString(36),name:'Neue Kiste',t:['','',''],korr:0});save();render()}
+function kDel(i){const k=S.kisten[i],n=S.people.filter(p=>Object.values(p.kiste||{}).includes(k.id)).length;
+  if(!confirm('Kiste «'+k.name+'» löschen?'+(n?'\n'+n+' Fahrer haben damit eine Zeit – ihre Zeit wird dann nicht mehr angeglichen.':'')))return;
+  S.kisten.splice(i,1);save();render()}
+function renderSettings(){
+  renderKatViz();renderKisten();
+  $('sJahr').value=S.jahr;$('sDatum').value=S.datum||'';$('sWeb').value=S.web||'';$('sWertung').value=S.wertung;$('sNrK').value=S.nrK;$('sNrE').value=S.nrE;
+  $('sKats').innerHTML=S.kats.map((k,i)=>`<tr><td><input value="${esc(k.name)}" onchange="katUpd(${i},'name',this.value)"></td>
+    <td><input type="number" value="${k.von}" style="width:100px" onchange="katUpd(${i},'von',+this.value)"></td>
+    <td><input type="number" value="${k.bis}" style="width:100px" onchange="katUpd(${i},'bis',+this.value)"></td>
+    <td class="num">${S.people.filter(p=>p.kat===k.id).length}</td>
+    <td><button class="b sm d" onclick="katDel(${i})">Entfernen</button></td></tr>`).join('');
+}
+// Jahrgänge in N zusammenhängende Gruppen mit möglichst gleich vielen Kindern teilen (DP, minimiert Abweichung²)
+function autoKats(n){
+  const kids=S.people.filter(p=>p.rennen==='K'&&+p.jg);
+  if(!kids.length){alert('Noch keine Kinder mit Jahrgang angemeldet.');return}
+  const cnt={};kids.forEach(p=>cnt[+p.jg]=(cnt[+p.jg]||0)+1);
+  const ys=Object.keys(cnt).map(Number).sort((a,b)=>b-a); // jüngste zuerst → Kat 1
+  n=Math.max(1,Math.min(n,ys.length));
+  const target=kids.length/n,pre=[0];ys.forEach((y,i)=>pre.push(pre[i]+cnt[y]));
+  const m=ys.length,INF=1e18,dp=[...Array(n+1)].map(()=>Array(m+1).fill(INF)),cut=[...Array(n+1)].map(()=>Array(m+1).fill(0));
+  dp[0][0]=0;
+  for(let g=1;g<=n;g++)for(let j=g;j<=m;j++)for(let i=g-1;i<j;i++){
+    const c=dp[g-1][i]+(pre[j]-pre[i]-target)**2;if(c<dp[g][j]){dp[g][j]=c;cut[g][j]=i}}
+  const groups=[];let j=m;for(let g=n;g>=1;g--){const i=cut[g][j];groups.unshift(ys.slice(i,j));j=i}
+  const preview=groups.map((g,i)=>`Kat ${i+1}: Jg. ${g[g.length-1]}–${g[0]} → ${g.reduce((a,y)=>a+cnt[y],0)} Kinder`).join('\n');
+  if(!confirm('Vorschlag:\n\n'+preview+'\n\nÜbernehmen? (Bisherige Kategorien und manuelle Zuteilungen werden ersetzt.)'))return;
+  S.kats=groups.map((g,i)=>({id:'k'+Date.now().toString(36)+i,name:'Kat '+(i+1),von:g[g.length-1],bis:g[0]}));
+  // Lücken schliessen, damit spätere Anmeldungen dazwischen auch passen
+  for(let i=0;i<S.kats.length-1;i++)S.kats[i].von=S.kats[i+1].bis+1;
+  S.people.forEach(p=>p.katManual='');reassign();render();toast('Kategorien neu eingeteilt');
+}
+$('autoBtn').onclick=()=>autoKats(+$('autoN').value||3);
+// ---------- Kategorien visuell einteilen: Jahrgänge mit Anzahl Kinder, Trennungen per Klick ----------
+const KCOL=['#107c59','#2f6db5','#d9822b','#8250df','#c2185b','#0598bc','#7a8a00','#6e7781','#953800','#01543d'];
+const isDefName=n=>/^Kat\.?\s*\d+$/i.test(String(n||'').trim());
+function katSort(){S.kats.sort((a,b)=>b.bis-a.bis);S.kats.forEach((k,i)=>{if(isDefName(k.name))k.name='Kat '+(i+1)})}
+const katOfYear=y=>S.kats.findIndex(k=>y>=+k.von&&y<=+k.bis);
+function katYears(){
+  const kids=S.people.filter(p=>p.rennen==='K'&&+p.jg),cnt={};
+  kids.forEach(p=>cnt[+p.jg]=(cnt[+p.jg]||0)+1);
+  const ys=[...Object.keys(cnt).map(Number),...S.kats.flatMap(k=>[+k.von,+k.bis])].filter(Boolean);
+  const hi=ys.length?Math.max(...ys):S.jahr-6;let lo=ys.length?Math.min(...ys):S.jahr-14;if(hi-lo>25)lo=hi-25;
+  const years=[];for(let y=hi;y>=lo;y--)years.push(y); // jüngste links = Kat 1
+  return {years,cnt,total:kids.length};
+}
+function renderKatViz(){
+  katSort();
+  const {years,cnt,total}=katYears(),max=Math.max(1,...years.map(y=>cnt[y]||0)),n=S.kats.length,target=n?total/n:0;
+  let h='<div class="kv">';
+  years.forEach((y,i)=>{
+    const ki=katOfYear(y),c=cnt[y]||0,col=ki<0?'#c9ced6':KCOL[ki%KCOL.length];
+    h+=`<div class="kvY${ki<0?' free':''}" title="Jahrgang ${y}: ${c} Kinder${ki<0?' – keine Kategorie, anklicken zum Zuweisen':''}" ${ki<0?`onclick="katExtend(${y})"`:''}>
+      <div class="kvN">${c||''}</div><div class="kvBar" style="height:${Math.round(c/max*80)+4}px;background:${col};opacity:${c?1:.3}"></div>
+      <div class="kvYr">${y}</div><div class="kvK" style="background:${col}">${ki<0?'–':esc(String(S.kats[ki].name).replace(/^Kat\.?\s*/i,''))}</div></div>`;
+    if(i<years.length-1){const cut=ki!==katOfYear(years[i+1]);
+      h+=`<div class="kvCut${cut?' on':''}" onclick="katToggle(${y},${years[i+1]})" title="${cut?'Trennung aufheben – Kategorien zusammenlegen':'Hier trennen – neue Kategorie'}"><span>${cut?'✂':'+'}</span></div>`}
+  });
+  h+='</div><div class="kvSum">'+S.kats.map((k,i)=>{
+    const c=S.people.filter(p=>p.kat===k.id).length,d=c-target,ok=Math.abs(d)<=Math.max(1,target*0.15);
+    return `<div class="kvC" style="border-top:5px solid ${KCOL[i%KCOL.length]}"><b>${esc(k.name)}</b> <span class="muted">Jg. ${k.von===k.bis?k.von:k.bis+'–'+k.von}</span>
+      <div class="kvBig">${c}</div><div class="${ok?'kvOk':'kvWarn'}">${n>1&&total?(Math.round(d)===0?'✔ im Ziel':(ok?'✔ ':'⚠ ')+(d>0?'+':'')+Math.round(d)+' zum Ziel'):''}</div></div>`}).join('')+'</div>';
+  const ohne=S.people.filter(p=>p.rennen==='K'&&!p.kat).length;
+  h+=`<div style="margin-top:8px">${total} Kinder · ${n} Kategorien · <b>Ziel ≈ ${n?Math.round(target*10)/10:'–'} pro Kategorie</b>${ohne?` · <span class="pill warn">⚠ ${ohne} Kinder ohne Kategorie</span>`:''}</div>`;
+  $('katViz').innerHTML=h;
+}
+function katToggle(a,b){ // a = jüngerer Jahrgang (links), b = älterer (rechts)
+  const ia=katOfYear(a),ib=katOfYear(b);
+  if(ia>=0&&ia===ib){const k=S.kats[ia];S.kats.push({id:'k'+Date.now().toString(36),name:'Kat '+(S.kats.length+1),von:+k.von,bis:b});k.von=a}
+  else if(ia>=0&&ib>=0){const L=S.kats[ia],R=S.kats[ib];L.von=R.von;S.kats.splice(ib,1)}
+  else{toast('Grauen Jahrgang zuerst anklicken, um ihn einer Kategorie zuzuweisen');return}
+  katChanged();
+}
+function katExtend(y){
+  if(!S.kats.length)S.kats.push({id:'k'+Date.now().toString(36),name:'Kat 1',von:y,bis:y});
+  else{let best=null,dist=1e9;S.kats.forEach(k=>{const d=y>+k.bis?y-k.bis:k.von-y;if(d<dist){dist=d;best=k}});if(y>+best.bis)best.bis=y;else best.von=y}
+  katChanged();
+}
+function katChanged(){katSort();reassign();render();toast('Kategorien angepasst')}
+function reassign(){S.people.forEach(p=>{if(p.rennen==='K'){if(p.katManual&&!S.kats.some(k=>k.id===p.katManual))p.katManual='';p.kat=p.katManual||katFor('K',p.jg)}});save()}
+function katUpd(i,f,v){S.kats[i][f]=v;reassign();render();toast('Kategorien aktualisiert')}
+function katDel(i){if(!confirm('Kategorie «'+S.kats[i].name+'» entfernen?'))return;S.kats.splice(i,1);reassign();render()}
+$('sKatAdd').onclick=()=>{S.kats.push({id:'k'+Date.now().toString(36),name:'Kat '+(S.kats.length+1),von:S.jahr-12,bis:S.jahr-10});reassign();render()};
+$('sKatShift').onclick=()=>{S.kats.forEach(k=>{k.von++;k.bis++});S.jahr++;reassign();render();toast('Jahrgänge verschoben')};
+[['sWeb','web'],['sDatum','datum'],['sJahr','jahr'],['sWertung','wertung'],['sNrK','nrK'],['sNrE','nrE']].forEach(([id,k])=>$(id).onchange=e=>{S[k]=e.target.type==='number'?+e.target.value:e.target.value;save();if(k==='jahr'&&!$('aId').value)fillErf('');if(k==='jahr'){checkLoeschung(false);renderLoeschen()}toast('Gespeichert')});
+
+// ---------- Dateien ----------
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const stamp=()=>new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
+$('dBackup').onclick=()=>{download(`kristallcup-backup-${stamp()}.json`,JSON.stringify(S,null,1),'application/json');toast('Backup gespeichert')};
+let fileMode;
+$('dRestore').onclick=()=>{fileMode='json';$('fileIn').click()};
+$('btnCsvImp').onclick=()=>{fileMode='csv';$('fileIn').click()};
+
+// ---------- Import: Formular-Export der Webseite (Neos) ----------
+// CSV mit Anführungszeichen, Kommas/Zeilenumbrüchen in Feldern und "" als Escape
+function parseCsv(text){
+  text=text.replace(/^\uFEFF/,'');
+  const first=text.split(/\r?\n/)[0]||'',sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===sep){row.push(cell);cell=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell='';if(row.some(c=>c.trim()))rows.push(row);row=[]}
+    else cell+=ch}
+  row.push(cell);if(row.some(c=>c.trim()))rows.push(row);
+  return rows;
+}
+const personKey=(vor,nach,jg)=>norm(String(vor).trim()+'|'+String(nach).trim()+'|'+String(jg).trim());
+// Zeilen aus dem Webseiten-Export in Personen-Daten umwandeln
+function webRow(c,ix){
+  const g=k=>ix[k]!=null?String(c[ix[k]]??'').trim():'';
+  const rtxt=g('rennen'),rennen=/erwachsen/i.test(rtxt)?'E':/kind/i.test(rtxt)?'K':null;
+  const ges=(g('geschlecht').split('-').pop()||'').trim();
+  let ort=g('plz-ort'),plz='';const m=/^(\d{4})\s+(.+)$/.exec(ort);if(m){plz=m[1];ort=m[2].trim()}
+  let tel=g('telefon');if(/^[1-9]\d{8}$/.test(tel.replace(/\s/g,'')))tel='0'+tel; // Excel hat die führende 0 entfernt
+  // «Schon gefahren»: eine Spalte pro Jahr («2025-2025»), unbenannte Folgespalten gehören dazu
+  const yrs=[...new Set(c.slice(ix['schon-gefahren.0']??c.length).map(v=>(/(\d{4})/.exec(v)||[])[1]).filter(Boolean))].sort().reverse();
+  const erfahrung=!yrs.length?'':yrs.length<=3?yrs.join(', '):yrs.length+'× ('+yrs[yrs.length-1]+'–'+yrs[0]+')';
+  const dm=/(\d{1,2})\.(\d{1,2})\.(\d{4})\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(g('form_submission_date'));
+  return {rennen,vor:g('vorname'),nach:g('name'),jg:(/\d{4}/.exec(g('jahrgang'))||[''])[0],ges,adr:g('adresse'),plz,ort,tel,mail:g('email'),
+    klasse:(/\d+/.exec(g('klasse'))||[''])[0],hobby:g('gerne'),spezielles:g('spezielles'),erfahrung,
+    art:/tag|kasse/i.test(rtxt)&&!/vorkauf|vorverkauf/i.test(rtxt)?'tag':'vor',
+    anmeldung:g('form_submission_date'),_t:dm?new Date(+dm[3],dm[2]-1,+dm[1],+dm[4],+dm[5],+(dm[6]||0)).getTime():0};
+}
+// Personen übernehmen: neue anhängen, bekannte (gleicher Vorname, Name, Jahrgang) nur ergänzen/aktualisieren.
+// Startnummer, Resultate, «bezahlt» und manuelle Kategorie bleiben bei bekannten Personen unverändert.
+function importPeople(list){
+  const res={neu:[],gleich:0,aktual:[],skip:0};
+  const idx=new Map(S.people.map(p=>[personKey(p.vor,p.nach,p.jg),p]));
+  const FIELDS=['ges','adr','plz','ort','tel','mail','klasse','hobby','spezielles','erfahrung','anmeldung'];
+  list.slice().sort((a,b)=>(a._t||0)-(b._t||0)).forEach((d,i)=>{ // älteste zuerst, neuere Anmeldung gewinnt
+    if(!d.rennen||!d.vor||!d.nach){res.skip++;return}
+    const k=personKey(d.vor,d.nach,d.jg),p=idx.get(k);
+    if(p){
+      const ch=FIELDS.filter(f=>d[f]&&d[f]!==(p[f]||''));
+      if(d.rennen!==p.rennen&&!p.nr&&!Object.keys(p.runs||{}).length){p.rennen=d.rennen;ch.push('rennen')}
+      ch.forEach(f=>{if(f!=='rennen')p[f]=d[f]});
+      if(ch.length){if(!p.katManual)p.kat=p.rennen==='E'?'E':katFor('K',p.jg);if(!res.aktual.includes(p))res.aktual.push(p)}else res.gleich++;
+      return;
+    }
+    const n={id:'p'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),runs:{},nr:d.nr??null,bez:!!d.bez,katManual:'',
+      ...Object.fromEntries(Object.entries(d).filter(([k])=>k!=='_t'&&k!=='nr'&&k!=='bez'))};
+    n.kat=n.rennen==='E'?'E':katFor('K',n.jg);
+    S.people.push(n);idx.set(k,n);res.neu.push(n);
+  });
+  return res;
+}
+function importCsv(text){
+  const rows=parseCsv(text);if(!rows.length)return null;
+  const head=rows[0].map(s=>s.trim().toLowerCase());
+  let list;
+  if(head.includes('vorname')&&head.includes('rennen')){ // Formular-Export der Webseite
+    const ix={};head.forEach((k,i)=>{if(k&&ix[k]==null)ix[k]=i});
+    list=rows.slice(1).map(c=>webRow(c,ix));
+  }else{ // einfaches Format: Rennen (K/E);Vorname;Name;Jahrgang;Wohnort;Startnr;Anmeldung;Bezahlt
+    list=rows.map(c=>{c=c.map(s=>s.trim());const r=/^e/i.test(c[0])?'E':/^k/i.test(c[0])?'K':null;
+      let nr=+c[5]||null;if(nr&&personByNr(nr,r))nr=null;
+      return {rennen:r,vor:c[1]||'',nach:c[2]||'',jg:c[3]||'',ort:c[4]||'',nr,art:/tag/i.test(c[6]||'')?'tag':'vor',bez:/^(ja|j|1|x|yes)$/i.test(c[7]||'')}});
+  }
+  return importPeople(list);
+}
+$('fileIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;const text=await f.text();
+  if(fileMode==='json'){
+    try{const d=JSON.parse(text);if(!Array.isArray(d.people))throw 0;if(!confirm('Aktuelle Daten durch Backup ersetzen ('+d.people.length+' Teilnehmende)?'))return;S={...defaults(),...d};if(!S.speaker)S.speaker=defaultSpeaker();save();render();toast('Backup geladen');checkLoeschung(false)}
+    catch(_){alert('Datei ist kein gültiges Kristallcup-Backup.')}
+  }else{
+    const r=importCsv(text);
+    if(!r){alert('Die Datei ist leer.');return}
+    save();render();
+    const nm=p=>'· '+p.vor+' '+p.nach+' ('+(p.jg||'?')+', '+rennenName(p.rennen)+')';
+    const list=(a,max=12)=>a.slice(0,max).map(nm).join('\n')+(a.length>max?'\n· … und '+(a.length-max)+' weitere':'');
+    alert('Import fertig\n\n'
+      +r.neu.length+' neu'+(r.neu.length?':\n'+list(r.neu):'')+'\n\n'
+      +(r.gleich+r.aktual.length)+' schon vorhanden (gleicher Vorname, Name und Jahrgang) – nicht doppelt erfasst'
+      +(r.aktual.length?'\ndavon '+r.aktual.length+' mit neuen Angaben aktualisiert:\n'+list(r.aktual,6):'')
+      +(r.skip?'\n\n'+r.skip+' Zeilen übersprungen (Rennen, Vorname oder Name fehlt)':''));
+  }
+};
+$('btnCsvExp').onclick=()=>{
+  const rows=[['Startnr','Rennen','Geschlecht','Vorname','Name','Adresse','PLZ/Ort','Telefon','E-Mail','Jahrgang','Klasse','Kategorie','Das mache ich gerne','Spezielles','Schon gefahren','Anmeldung','Bezahlt','Lauf1','Lauf2','Erwachsene','Kiste 1. Lauf','Kiste 2. Lauf','Kiste Erw.','System 1. Lauf','System 2. Lauf','System Erw.']];
+  S.people.slice().sort((a,b)=>(a.rennen==='E')-(b.rennen==='E')||byNr(a,b)).forEach(p=>rows.push([p.nr??'',p.rennen==='E'?'Erwachsene':'Kinder',p.ges,p.vor,p.nach,p.adr,[p.plz,p.ort].filter(Boolean).join(' '),p.tel,p.mail,p.jg,p.klasse,katName(p.kat),p.hobby,p.spezielles,p.erfahrung,p.art==='tag'?'Renntag':'Voranmeldung',p.bez?'ja':'nein',fmt(p.runs.K1),fmt(p.runs.K2),fmt(p.runs.E1),...['K1','K2','E1'].map(l=>kName((p.kiste||{})[l])),...['K1','K2','E1'].map(l=>{const s=sysT(p,l);return typeof s==='number'?fmt(s):''})]));
+  download(`kristallcup-teilnehmende-${S.jahr}.csv`,'﻿'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv');
+};
+$('dTimes').onclick=()=>{if(confirm('Wirklich ALLE Zeiten löschen? Teilnehmende bleiben.')){S.people.forEach(p=>p.runs={});save();render();toast('Zeiten gelöscht')}};
+$('dAll').onclick=()=>{if(confirm('Wirklich ALLES löschen (Teilnehmende und Zeiten)? Vorher ein Backup machen!')&&confirm('Ganz sicher?')){S.people=[];save();render();toast('Alles gelöscht')}};
+
+function render(){renderTeilnehmer();renderVergabe();renderZeiten();renderRangliste();renderSettings();renderSpeaker();renderLoeschen()}
+
+// ---------- Datenschutz: Teilnehmende nach dem Rennen automatisch löschen (Standard: 15. Mai des Rennjahres) ----------
+const loeschDatum=()=>S.loeschen||(S.jahr+'-05-15');
+const tageBis=d=>Math.round((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
+const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const datumCH=d=>{const [y,m,t]=String(d).split('-');return +t+'. '+MONATE[m-1]+' '+y};
+// beimStart: ohne Rückfrage löschen. Sonst (Datum/Jahr geändert) zuerst fragen.
+function checkLoeschung(beimStart){
+  const d=loeschDatum(),n=S.people.length;
+  if(!n||!/^\d{4}-\d{2}-\d{2}$/.test(d)||tageBis(d)>0)return false;
+  if(!beimStart&&!confirm('Das Löschdatum '+datumCH(d)+' ist erreicht. Jetzt alle '+n+' Teilnehmenden mit Zeiten löschen?'))return false;
+  S.people=[];S.geloescht={am:new Date().toISOString().slice(0,10),n};save();render();
+  setTimeout(()=>alert('Datenschutz: Am '+datumCH(d)+' war die Löschfrist erreicht.\n'+n+' Teilnehmende samt Zeiten wurden gelöscht.\n\nGespeicherte Backup- und CSV-Dateien auf dem Computer bitte selbst löschen.'),300);
+  return true;
+}
+function renderLoeschen(){
+  const d=loeschDatum(),t=tageBis(d),n=S.people.length,bar=$('loeschBar');
+  if(n&&t>0&&t<=14){bar.style.display='';bar.innerHTML='🗑 <span>'+(t===1?'<b>Morgen</b>':'In <b>'+t+' Tagen</b>')+', am '+datumCH(d)+', werden alle '+n+' Teilnehmenden automatisch gelöscht (Datenschutz). Rangliste vorher als PDF sichern.</span>'}
+  else bar.style.display='none';
+  if(document.activeElement!==$('sLoesch'))$('sLoesch').value=d;
+  $('sLoeschInfo').innerHTML=n?(t>0?'Noch <b>'+t+' Tage</b> – dann werden '+n+' Teilnehmende gelöscht.':'Datum erreicht.')
+    :(S.geloescht?'<span class="kvOk">✔ '+S.geloescht.n+' Teilnehmende am '+datumCH(S.geloescht.am)+' gelöscht.</span>':'<span class="muted">Keine Teilnehmenden gespeichert.</span>');
+}
+$('sKGew').onchange=e=>{S.kGew=Math.max(0,+e.target.value||0);save();render();toast('Gespeichert')};
+$('sLoesch').onchange=e=>{S.loeschen=e.target.value||'';save();if(!checkLoeschung(false))render();toast('Gespeichert')};
+fillKatSelect($('aKat'),true);fillErf('');updKatHint();render();onlineStart();
+</script>
+</body>
+</html>

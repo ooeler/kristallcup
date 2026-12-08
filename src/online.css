@@ -1,0 +1,23 @@
+  /* ---------- Online: Anmeldung, Benutzer, Sync-Status ---------- */
+  body.locked{overflow:hidden}
+  #loginOv{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#01543d 0%,#107c59 100%)}
+  .lgBox{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:28px 26px;width:100%;max-width:400px;text-align:center}
+  .lgBox h1{font:700 22px/1.2 var(--head);color:var(--brand);margin:10px 0 14px}.lgBox h1 span{color:var(--brand2);font-weight:500}
+  .lgLogo{width:72px;height:72px;border-radius:14px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:4px}
+  .lgBox p{margin:0 0 14px;color:var(--ink)}
+  .lgBox label{display:flex;flex-direction:column;text-align:left;gap:4px;font-size:13px;color:var(--mute);margin-bottom:12px}
+  .lgBox input{font:inherit;font-size:17px;padding:11px 12px;border:1px solid #c9ced6;border-radius:8px}
+  #lgCode{letter-spacing:6px;text-align:center;font-size:22px}
+  .lgBox .b{width:100%;justify-content:center;min-height:46px;font-size:16px;margin-top:4px}
+  .lgBox .b:disabled{opacity:.6;cursor:wait}
+  .lgBox .lgLink{background:none;border:0;color:var(--brand2);text-decoration:underline;min-height:36px;font-size:14px}
+  .lgErr{color:var(--bad);margin:12px 0 0!important;min-height:1em;font-size:14px}
+  .userBox{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:#d3ebe1;flex-wrap:wrap}
+  .userBox button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .userBox button:hover{background:rgba(255,255,255,.12)}
+  .netStat{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .netStat i{width:9px;height:9px;border-radius:50%;background:#7ee2b8;display:inline-block}
+  .netStat.busy i{background:#ffd166}.netStat.off i{background:#ff6b6b}.netStat.off b{color:#ffd0d0}
+  .netStat b{font-weight:500}
+  @media(max-width:700px){#userMail{display:none}}
+  @media print{#loginOv,.userBox{display:none!important}}
