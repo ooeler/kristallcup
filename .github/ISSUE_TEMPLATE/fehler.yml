@@ -1,0 +1,38 @@
+name: 🐞 Fehler
+description: Etwas funktioniert nicht wie erwartet
+title: "[Fehler] "
+labels: ["fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte **keine Namen, Telefonnummern oder Mailadressen von Teilnehmenden** eintragen – Issues sind öffentlich.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      placeholder: z.B. «Nach dem Speichern der Zeit springt die Startnummer nicht weiter.»
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie kann man es nachstellen?
+      placeholder: |
+        1. Rennablauf öffnen
+        2. Startnummer 12 eintippen
+        3. …
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+  - type: input
+    id: geraet
+    attributes:
+      label: Gerät und Browser
+      placeholder: z.B. iPhone / Safari, Laptop / Chrome
+  - type: textarea
+    id: bild
+    attributes:
+      label: Screenshot (optional)
+      description: Vorher Namen von Teilnehmenden unkenntlich machen.

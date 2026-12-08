@@ -1,0 +1,24 @@
+# Prüft jede Änderung (auch automatische Updates): API-Typen, App-Build mit Syntaxprüfung, bekannte Sicherheitslücken.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: API prüfen und App bauen
+        run: npm run check
+      - name: docs/index.html ist aktuell
+        run: git diff --exit-code -- docs/ || (echo "::error::docs/index.html neu bauen (npm run build) und committen"; exit 1)
+      - name: Sicherheitslücken in Abhängigkeiten
+        run: npm audit --omit=dev --audit-level=high

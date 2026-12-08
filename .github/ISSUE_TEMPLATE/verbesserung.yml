@@ -1,0 +1,44 @@
+name: 💡 Verbesserung
+description: Idee oder Wunsch für das Rennbüro
+title: "[Idee] "
+labels: ["verbesserung"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Idee! Bitte **keine Namen, Telefonnummern oder Mailadressen von Teilnehmenden** eintragen – Issues sind öffentlich.
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options:
+        - Teilnehmende / Startnummern
+        - Rennablauf / Zeitmessung
+        - Speaker
+        - Rangliste / PDF
+        - Einstellungen / Kisten / Kategorien
+        - Login / Zugänge
+        - Anderes
+    validations:
+      required: true
+  - type: textarea
+    id: wunsch
+    attributes:
+      label: Was soll besser werden?
+      description: Beschreibe kurz, was du dir wünschst und wozu.
+      placeholder: z.B. «Beim Rennablauf möchte ich die letzten 3 Fahrer sehen, damit …»
+    validations:
+      required: true
+  - type: textarea
+    id: bild
+    attributes:
+      label: Screenshot oder Skizze (optional)
+      description: Bild hier hineinziehen. Vorher Namen von Teilnehmenden unkenntlich machen.
+  - type: dropdown
+    id: wichtig
+    attributes:
+      label: Wie wichtig?
+      options:
+        - Vor dem nächsten Renntag nötig
+        - Wäre schön
+        - Irgendwann

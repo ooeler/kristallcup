@@ -1,6 +1,7 @@
 // Baut aus der App-Vorlage (src/app.html) die Online-Version (docs/index.html für GitHub Pages)
 import fs from 'fs';
-const API=fs.readFileSync('.env.local','utf8').match(/^NEON_FUNCTION_API_BASE_URL=(.*)$/m)?.[1]?.replace(/^"|"$/g,'').replace(/\/$/,'')
+const envLocal=fs.existsSync('.env.local')?fs.readFileSync('.env.local','utf8'):'';
+const API=envLocal.match(/^NEON_FUNCTION_API_BASE_URL=(.*)$/m)?.[1]?.replace(/^"|"$/g,'').replace(/\/$/,'')
   || 'https://br-dawn-shape-bgvdjbxy-api.compute.c-9.eu-central-1.aws.neon.tech';
 let h=fs.readFileSync('src/app.html','utf8');
 const rep=(a,b)=>{const n=h.split(a).length-1;if(n!==1)throw new Error('Nicht eindeutig ('+n+'×): '+a.slice(0,80));h=h.replace(a,()=>b)};
