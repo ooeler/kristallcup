@@ -97,7 +97,7 @@ const admin = async (c: any, next: any) => {
   await next();
 };
 
-app.get("/", (c) => c.json({ app: "Kristallcup Rennbüro API", ok: true }));
+app.get("/", (c) => c.json({ app: "Kristallcup Rennbüro API", ok: true, version: process.env.NEON_BRANCH ? "deployed" : "local" }));
 
 // ---------- Login mit Code per Mail ----------
 app.post("/login/start", async (c) => {

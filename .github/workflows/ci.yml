@@ -1,4 +1,4 @@
-# Prüft jede Änderung (auch automatische Updates): API-Typen, App-Build mit Syntaxprüfung, bekannte Sicherheitslücken.
+# Prüft jede Änderung (auch automatische Updates) und rollt die API danach auf Neon aus.
 name: Check
 on:
   push:
@@ -22,3 +22,39 @@ jobs:
         run: git diff --exit-code -- docs/ || (echo "::error::docs/index.html neu bauen (npm run build) und committen"; exit 1)
       - name: Sicherheitslücken in Abhängigkeiten
         run: npm audit --omit=dev --audit-level=high
+
+  # Nach erfolgreicher Prüfung auf main: API und Neon-Konfiguration ausrollen
+  # (nur wenn sich API, Konfiguration oder Pakete geändert haben – z. B. nach einem Dependabot-Update).
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: neon-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: changed
+        name: Hat sich die API geändert?
+        run: |
+          if git diff --name-only HEAD~1 HEAD | grep -E '^(api/|neon\.ts$|package(-lock)?\.json$)'; then echo "api=true" >> "$GITHUB_OUTPUT"; else echo "api=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.api == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.changed.outputs.api == 'true'
+        run: npm ci && npm install -g neon@8
+      - name: Auf Neon ausrollen
+        if: steps.changed.outputs.api == 'true'
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          SETUP_CODE: ${{ secrets.SETUP_CODE }}
+          APP_ORIGIN: https://ooeler.github.io
+        run: |
+          printf 'SETUP_CODE=%s\nAPP_ORIGIN=%s\n' "$SETUP_CODE" "$APP_ORIGIN" > .env.ci
+          neon deploy --project-id long-credit-46986452 --branch main --env .env.ci --env-pull=false
+          rm -f .env.ci
+      - name: API antwortet
+        if: steps.changed.outputs.api == 'true'
+        run: curl -fsS https://br-dawn-shape-bgvdjbxy-api.compute.c-9.eu-central-1.aws.neon.tech/
