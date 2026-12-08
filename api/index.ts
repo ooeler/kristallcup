@@ -232,10 +232,13 @@ app.post("/sync", signedIn, member, async (c) => {
 app.get("/team", signedIn, member, async (c) => {
   const org = await orgId();
   const members = await q(
-    `select m.id, m.role, u.email, u.name, m."createdAt" as since from neon_auth.member m join neon_auth."user" u on u.id=m."userId"
-      where m."organizationId"::text=$1 order by u.email`, [org]);
+    `select m.id, m.role, u.email, u.name, m."createdAt" as since,
+            (select max(s."updatedAt") from neon_auth.session s where s."userId"=u.id) as last_seen
+       from neon_auth.member m join neon_auth."user" u on u.id=m."userId"
+      where m."organizationId"::text=$1
+      order by case m.role when 'owner' then 0 when 'admin' then 1 else 2 end, u.email`, [org]);
   const inv = await q(
-    `select id, email, role, "expiresAt" as expires from neon_auth.invitation
+    `select id, email, role, "expiresAt" as expires, "createdAt" as created from neon_auth.invitation
       where "organizationId"::text=$1 and status='pending' and "expiresAt">now() order by "createdAt" desc`, [org]);
   return c.json({ members: members.rows, invitations: inv.rows, me: c.get("me").memberId });
 });
@@ -262,9 +265,15 @@ app.post("/team/cancel", signedIn, member, admin, async (c) => {
 app.post("/team/remove", signedIn, member, admin, async (c) => {
   const { id } = await c.req.json().catch(() => ({}));
   if (String(id) === c.get("me").memberId) return c.json({ message: "Du kannst dich nicht selbst entfernen." }, 400);
-  const r = await authCall("/organization/remove-member", { memberIdOrEmail: String(id || ""), organizationId: await orgId() }, c.get("me").cookie);
+  const org = await orgId();
+  const m = (await q(`select "userId" from neon_auth.member where id::text=$1 and "organizationId"::text=$2`, [String(id || ""), org])).rows[0];
+  if (!m) return c.json({ message: "Person nicht gefunden." }, 404);
+  const r = await authCall("/organization/remove-member", { memberIdOrEmail: String(id), organizationId: org }, c.get("me").cookie);
+  if (!r.ok) return c.json({ message: /owner/i.test(String(r.data?.message)) ? "Die Besitzerin / der Besitzer kann nicht entfernt werden." : r.data?.message || "Fehlgeschlagen." }, 400);
+  // Datenschutz: Konto ganz löschen (meldet die Person auch sofort ab), sofern sie nirgends sonst Mitglied ist
+  await q(`delete from neon_auth."user" u where u.id=$1 and not exists (select 1 from neon_auth.member x where x."userId"=u.id)`, [m.userId]);
   meCache.clear();
-  return r.ok ? c.json({ ok: true }) : c.json({ message: r.data?.message || "Fehlgeschlagen." }, 400);
+  return c.json({ ok: true });
 });
 
 app.post("/team/role", signedIn, member, admin, async (c) => {

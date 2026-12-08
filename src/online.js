@@ -213,7 +213,7 @@ function onUser(){
   const m=ON.me;
   $('userBox').style.display=m&&m.role?'':'none';
   if(m)$('userMail').textContent=m.email;
-  $('teamCard').style.display=m&&m.role?'':'none';
+  $('navZug').style.display=m&&m.role?'':'none';
 }
 
 // Nach der Anmeldung: Zugang prüfen und Daten laden
@@ -267,33 +267,40 @@ async function onlineStart(){
   catch(e){if(e.status===401)onExpired();else{lgShow('lgStep1');lgErr(e.message)}}
 }
 
-// ---------- Zugänge (Team) ----------
+// ---------- Zugänge (eigene Seite) ----------
 const ROLLE={owner:'Besitzer/in',admin:'Admin',member:'Mitglied'};
+const seit=d=>{if(!d)return '<span class="muted">noch nie</span>';const t=new Date(d),m=Math.round((Date.now()-t)/60000);
+  if(m<2)return 'gerade eben';if(m<60)return 'vor '+m+' Min.';const h=Math.round(m/60);if(h<24)return 'vor '+h+' Std.';
+  const g=Math.round(h/24);return g<=14?'vor '+g+' Tag'+(g>1?'en':''):t.toLocaleDateString('de-CH')};
 async function renderTeam(){
   const box=$('teamList');if(!box||!ON.me||!ON.me.role)return;
   const adm=ON.me.role==='owner'||ON.me.role==='admin';
-  $('teamInvite').style.display=adm?'':'none';
+  $('zInvCard').style.display=adm?'':'none';$('zNoAdmin').style.display=adm?'none':'';
   let d;
   try{d=await apiCall('/team')}catch(e){box.innerHTML='<p class="muted">'+esc(e.message)+'</p>';return}
-  const rows=d.members.map(m=>{
-    const self=m.id===d.me;
-    const role=adm&&m.role!=='owner'&&!self
-      ?`<select onchange="teamRole('${esc(m.id)}',this.value)"><option value="member"${m.role==='member'?' selected':''}>Mitglied</option><option value="admin"${m.role==='admin'?' selected':''}>Admin</option></select>`
-      :esc(ROLLE[m.role]||m.role);
-    const del=adm&&m.role!=='owner'&&!self?`<button class="b sm d" onclick="teamRemove('${esc(m.id)}','${esc(m.email)}')">Entfernen</button>`:'';
-    return `<tr><td>${esc(m.email)}${self?' <span class="pill">du</span>':''}</td><td>${role}</td><td class="muted">aktiv</td><td style="text-align:right">${del}</td></tr>`;
-  });
-  const inv=d.invitations.map(i=>`<tr><td>${esc(i.email)}</td><td>${esc(ROLLE[i.role]||i.role)}</td><td><span class="pill warn">eingeladen</span> <span class="muted" style="font-size:12px">bis ${new Date(i.expires).toLocaleDateString('de-CH')}</span></td>
-    <td style="text-align:right">${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button> <button class="b sm d" onclick="teamCancel('${esc(i.id)}')">Zurückziehen</button>`:''}</td></tr>`);
-  box.innerHTML=`<table><thead><tr><th>Mailadresse</th><th>Rolle</th><th>Status</th><th></th></tr></thead><tbody>${rows.join('')+inv.join('')}</tbody></table>`;
+  $('zCount').textContent='('+d.members.length+')';
+  box.innerHTML=`<div class="zList">${d.members.map(m=>{
+    const self=m.id===d.me,edit=adm&&m.role!=='owner'&&!self;
+    const name=m.name&&m.name!==m.email.split('@')[0]?`<div class="muted" style="font-size:13px">${esc(m.name)}</div>`:'';
+    const role=edit
+      ?`<select aria-label="Rolle" onchange="teamRole('${esc(m.id)}',this.value,'${esc(m.email)}')"><option value="member"${m.role==='member'?' selected':''}>Mitglied</option><option value="admin"${m.role==='admin'?' selected':''}>Admin</option></select>`
+      :`<span class="pill zR-${esc(m.role)}">${esc(ROLLE[m.role]||m.role)}</span>`;
+    return `<div class="zRow"><div class="zWho"><b>${esc(m.email)}</b>${self?' <span class="pill">du</span>':''}${name}</div>
+      <div class="zRole">${role}</div><div class="zSeen muted">zuletzt angemeldet: ${seit(m.last_seen)}</div>
+      <div class="zAct">${edit?`<button class="b sm d" onclick="teamRemove('${esc(m.id)}','${esc(m.email)}')">Entfernen</button>`:''}</div></div>`}).join('')}</div>`;
+  $('zInvList').style.display=d.invitations.length?'':'none';
+  $('teamInv').innerHTML=`<div class="zList">${d.invitations.map(i=>`<div class="zRow"><div class="zWho"><b>${esc(i.email)}</b></div>
+    <div class="zRole"><span class="pill zR-${esc(i.role)}">${esc(ROLLE[i.role]||i.role)}</span></div>
+    <div class="zSeen muted">eingeladen ${seit(i.created)} · gültig bis ${new Date(i.expires).toLocaleDateString('de-CH')}</div>
+    <div class="zAct">${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button><button class="b sm d" onclick="teamCancel('${esc(i.id)}','${esc(i.email)}')">Zurückziehen</button>`:''}</div></div>`).join('')}</div>`;
 }
 async function teamInvite(){
   const email=$('tMail').value.trim();if(!email)return $('tMail').focus();
   const btn=$('tInv');btn.disabled=true;
-  try{await apiCall('/team/invite',{email,role:$('tRole').value});$('tMail').value='';toast('Einladung an '+email+' gesendet');renderTeam()}
+  try{await apiCall('/team/invite',{email,role:$('tRole').value});$('tMail').value='';$('tRole').value='member';toast('Einladung an '+email+' gesendet');renderTeam()}
   catch(e){toast(e.message)}finally{btn.disabled=false}
 }
-async function teamResend(email,role){try{await apiCall('/team/invite',{email,role});toast('Einladung nochmals gesendet')}catch(e){toast(e.message)}}
-async function teamCancel(id){if(!confirm('Einladung zurückziehen?'))return;try{await apiCall('/team/cancel',{id});renderTeam()}catch(e){toast(e.message)}}
-async function teamRemove(id,email){if(!confirm(email+' den Zugang entziehen?'))return;try{await apiCall('/team/remove',{id});toast('Zugang entfernt');renderTeam()}catch(e){toast(e.message)}}
-async function teamRole(id,role){try{await apiCall('/team/role',{id,role});toast('Rolle geändert')}catch(e){toast(e.message)}renderTeam()}
+async function teamResend(email,role){try{await apiCall('/team/invite',{email,role});toast('Einladung an '+email+' nochmals gesendet');renderTeam()}catch(e){toast(e.message)}}
+async function teamCancel(id,email){if(!confirm('Einladung für '+email+' zurückziehen?'))return;try{await apiCall('/team/cancel',{id});toast('Einladung zurückgezogen');renderTeam()}catch(e){toast(e.message)}}
+async function teamRemove(id,email){if(!confirm(email+' entfernen?\n\nDie Person ist sofort abgemeldet und ihr Konto wird gelöscht. Wiederkommen geht nur mit neuer Einladung.'))return;try{await apiCall('/team/remove',{id});toast(email+' entfernt');renderTeam()}catch(e){toast(e.message)}}
+async function teamRole(id,role,email){try{await apiCall('/team/role',{id,role});toast(email+' ist jetzt '+ROLLE[role])}catch(e){toast(e.message)}renderTeam()}

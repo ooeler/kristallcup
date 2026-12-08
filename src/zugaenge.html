@@ -1,0 +1,32 @@
+<!-- ZUGÄNGE -->
+<section id="zugaenge">
+  <div class="card" id="zInvCard">
+    <h2>✉️ Person einladen</h2>
+    <div class="row">
+      <label style="flex:1;min-width:240px">Mailadresse<input id="tMail" type="email" autocomplete="off" placeholder="vorname@beispiel.ch" style="width:100%"></label>
+      <label>Rolle<select id="tRole"><option value="member">Mitglied</option><option value="admin">Admin</option></select></label>
+      <button class="b p" id="tInv" type="button">Einladung senden</button>
+    </div>
+    <p class="hint">Die Person bekommt eine Mail. Sie öffnet danach die App, gibt ihre Mailadresse ein und meldet sich mit dem Code an, der per Mail kommt. Die Einladung ist 2 Tage gültig – sonst einfach «Nochmals senden».</p>
+  </div>
+  <div class="card" id="zNoAdmin" style="display:none">
+    <p class="muted" style="margin:0">Nur Admins können Personen einladen, Rollen ändern und Zugänge entfernen. Bei Bedarf an einen Admin wenden.</p>
+  </div>
+  <div class="card">
+    <h2>👥 Personen mit Zugang <span class="muted" id="zCount" style="font-weight:400;font-size:15px"></span></h2>
+    <div id="teamList"><p class="muted">Lädt …</p></div>
+  </div>
+  <div class="card" id="zInvList" style="display:none">
+    <h2>⏳ Offene Einladungen</h2>
+    <div id="teamInv"></div>
+  </div>
+  <div class="card">
+    <h2>Rollen</h2>
+    <table class="zRoles"><tbody>
+      <tr><td><span class="pill zR-owner">Besitzer/in</span></td><td>Hat die App eingerichtet. Kann alles, kann nicht entfernt werden.</td></tr>
+      <tr><td><span class="pill zR-admin">Admin</span></td><td>Kann alles erfassen und bearbeiten, Personen einladen, Rollen ändern und Zugänge entfernen.</td></tr>
+      <tr><td><span class="pill zR-member">Mitglied</span></td><td>Kann alles erfassen und bearbeiten (Teilnehmende, Zeiten, Speaker, Einstellungen).</td></tr>
+    </tbody></table>
+    <p class="hint">Wer entfernt wird, ist sofort abgemeldet, und das Konto wird gelöscht. Wiederkommen geht nur mit einer neuen Einladung.</p>
+  </div>
+</section>

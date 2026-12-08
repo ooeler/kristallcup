@@ -9,25 +9,12 @@ const rep=(a,b)=>{const n=h.split(a).length-1;if(n!==1)throw new Error('Nicht ei
 rep('</style>\n</head>',fs.readFileSync('src/online.css','utf8')+'</style>\n</head>');
 // Kopfzeile: angemeldete Person, Sync-Status, Abmelden
 rep('    <button data-t="einstellungen">Einstellungen</button>\n  </nav>',
- '    <button data-t="einstellungen">Einstellungen</button>\n  </nav>\n  <div class="userBox" id="userBox" style="display:none"><span class="netStat ok" id="netStat"><i></i><b>Gespeichert</b></span><span id="userMail"></span><button id="logoutBtn" type="button">Abmelden</button></div>');
+ '    <button data-t="einstellungen">Einstellungen</button>\n    <button data-t="zugaenge" id="navZug" style="display:none">Zugänge</button>\n  </nav>\n  <div class="userBox" id="userBox" style="display:none"><span class="netStat ok" id="netStat"><i></i><b>Gespeichert</b></span><span id="userMail"></span><button id="logoutBtn" type="button">Abmelden</button></div>');
 // Datenkarte
 rep('Alle Daten werden nur auf diesem Computer im Browser gespeichert. Am Renntag regelmässig ein Backup machen!',
  'Die Daten werden online gespeichert (Neon-Datenbank in Frankfurt) und sind auf allen angemeldeten Geräten gleich. Ein Backup als Datei ist am Renntag trotzdem sinnvoll.');
-// Karte «Zugänge» vor «Datenschutz»
-rep('  <div class="card">\n    <h2>Datenschutz</h2>',
-`  <div class="card" id="teamCard" style="display:none">
-    <h2>Zugänge</h2>
-    <p class="muted" style="margin-top:0">Wer hier steht, kann sich mit der Mailadresse und einem Code per Mail anmelden.</p>
-    <div id="teamList"><p class="muted">Lädt …</p></div>
-    <div class="row" id="teamInvite" style="margin-top:12px">
-      <label>Mailadresse<input id="tMail" type="email" placeholder="vorname@beispiel.ch" style="width:260px"></label>
-      <label>Rolle<select id="tRole"><option value="member">Mitglied</option><option value="admin">Admin</option></select></label>
-      <button class="b p" id="tInv" type="button">Einladen</button>
-    </div>
-    <p class="hint"><b>Mitglieder</b> können alles erfassen und bearbeiten. <b>Admins</b> können zusätzlich Personen einladen und entfernen. Die eingeladene Person bekommt eine Mail, öffnet diese Seite und meldet sich mit ihrer Mailadresse an.</p>
-  </div>
-  <div class="card">
-    <h2>Datenschutz</h2>`);
+// Eigene Seite «Zugänge»
+rep('</main>',fs.readFileSync('src/zugaenge.html','utf8')+'</main>');
 // Datenschutz-Hinweis: Löschung läuft jetzt auf dem Server
 rep('An diesem Tag werden beim Öffnen der App alle Teilnehmenden samt Zeiten gelöscht.','An diesem Tag werden alle Teilnehmenden samt Zeiten automatisch gelöscht – auf dem Server, auch wenn niemand die App öffnet.');
 // Statische IDs merken (für ruhiges Neuzeichnen bei Änderungen anderer)
@@ -44,7 +31,7 @@ rep("function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if
 // Mehrere Tabs: übernimmt jetzt der Server
 rep("window.addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue);render()}});\n","");
 // Zugänge beim Öffnen der Einstellungen laden
-rep("render(); if(t==='zeiten')setTimeout(()=>$('zZeit').focus(),0);","render(); if(t==='zeiten')setTimeout(()=>$('zZeit').focus(),0); if(t==='einstellungen')renderTeam();");
+rep("render(); if(t==='zeiten')setTimeout(()=>$('zZeit').focus(),0);","render(); if(t==='zeiten')setTimeout(()=>$('zZeit').focus(),0); if(t==='zugaenge')renderTeam();");
 // Start
 rep("fillKatSelect($('aKat'),true);fillErf('');updKatHint();render();checkLoeschung(true);","fillKatSelect($('aKat'),true);fillErf('');updKatHint();render();onlineStart();");
 fs.mkdirSync('docs',{recursive:true});

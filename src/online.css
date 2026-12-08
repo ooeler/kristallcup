@@ -21,3 +21,14 @@
   .netStat b{font-weight:500}
   @media(max-width:700px){#userMail{display:none}}
   @media print{#loginOv,.userBox{display:none!important}}
+  /* Seite «Zugänge» */
+  .zList{display:flex;flex-direction:column}
+  .zRow{display:grid;grid-template-columns:minmax(200px,2fr) 130px minmax(170px,1.3fr) auto;gap:10px 14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .zRow:last-child{border-bottom:0}
+  .zWho b{word-break:break-all;font-weight:600}
+  .zSeen{font-size:13px}
+  .zAct{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .zRole select{font:inherit;padding:5px 8px;border:1px solid #c9ced6;border-radius:6px}
+  .pill.zR-owner{background:#01543d;color:#fff}.pill.zR-admin{background:#e3f7ef;color:#01543d;font-weight:600}
+  .zRoles td{border:0;padding:5px 8px 5px 0;vertical-align:top}.zRoles td:first-child{width:110px}
+  @media(max-width:700px){.zRow{grid-template-columns:1fr}.zAct{justify-content:flex-start}}
