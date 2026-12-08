@@ -26,3 +26,10 @@ npm run build      # src/app.html + src/online.js -> docs/index.html
 npm run deploy     # API und Neon-Konfiguration (braucht .env.local mit SETUP_CODE, APP_ORIGIN)
 git commit -am "…" && git push   # GitHub Pages aktualisiert sich selbst
 ```
+
+## Automatisch
+
+- **Prüfung:** Jede Änderung auf `main` und jeder Pull Request wird geprüft (`.github/workflows/ci.yml`).
+- **Ausrollen:** Hat sich `api/`, `neon.ts` oder ein Paket geändert, wird die API danach automatisch auf Neon ausgerollt (Secrets `NEON_API_KEY` – nur für dieses Projekt – und `SETUP_CODE`). Die App selbst aktualisiert GitHub Pages aus `docs/`.
+- **Updates:** Dependabot montags; kleine Updates und Sicherheitsupdates werden nach grüner Prüfung automatisch übernommen und ausgerollt. Grosse Updates bleiben zur Prüfung offen.
+- **Wünsche und Fehler:** als [Issue](https://github.com/ooeler/kristallcup/issues/new/choose) erfassen – ohne Namen von Teilnehmenden.
