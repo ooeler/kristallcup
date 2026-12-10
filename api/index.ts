@@ -84,7 +84,7 @@ async function signInWithoutMail(userId: string, email: string): Promise<string 
   const old = (await q(`select id, password from neon_auth.account where "userId"=$1 and "providerId"='credential'`, [userId])).rows[0];
   let accId = old?.id;
   if (old) await q(`update neon_auth.account set password=$2 where id=$1`, [accId, hash]);
-  else accId = (await q(`insert into neon_auth.account("accountId","providerId","userId",password,"updatedAt") values($1,'credential',$1,$2,now()) returning id`, [userId, hash])).rows[0].id;
+  else accId = (await q(`insert into neon_auth.account("accountId","providerId","userId",password,"updatedAt") values($1,'credential',$3,$2,now()) returning id`, [userId, hash, userId])).rows[0].id;
   try {
     await q(`update neon_auth."user" set "emailVerified"=true where id=$1`, [userId]);
     const si = await authCall("/sign-in/email", { email, password: pw });
