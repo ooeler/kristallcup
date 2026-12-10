@@ -8,11 +8,11 @@
       <button class="b p" id="tInv" type="button">Einladen</button>
     </div>
     <div class="zLinkBox" id="zLinkBox" style="display:none">
-      <p style="margin:0 0 6px"><b>🔗 Einladungslink für <span id="zLinkMail"></span></b></p>
+      <p style="margin:0 0 6px"><b>🔗 <span id="zLinkTitle">Einladungslink</span> für <span id="zLinkMail"></span></b></p>
       <div class="row"><input id="zLinkUrl" readonly style="flex:1;min-width:220px" aria-label="Einladungslink">
         <button class="b p" id="zLinkCopy" type="button">Link kopieren</button>
         <button class="b" id="zLinkShare" type="button" style="display:none">Teilen …</button></div>
-      <p class="hint" style="margin:6px 0 0">Den Link z. B. per WhatsApp oder SMS schicken. Wer ihn öffnet, ist direkt angemeldet – ohne Mail. Er funktioniert nur einmal und nur, solange die Einladung gültig ist. Also nur der eingeladenen Person schicken.</p>
+      <p class="hint" style="margin:6px 0 0">Den Link z. B. per WhatsApp oder SMS schicken. Wer ihn öffnet, ist direkt angemeldet – ohne Mail. Er funktioniert nur einmal und nur <span id="zLinkValid">solange die Einladung gültig ist</span>. Also nur dieser Person schicken.</p>
     </div>
     <p class="hint">Es wird eine Mail verschickt, und du bekommst zusätzlich einen <b>Einladungslink</b> zum selbst Weiterschicken. Die Einladung ist 2 Tage gültig. Danach bei «Offene Einladungen» einfach «Nochmals senden».</p>
   </div>
@@ -34,6 +34,7 @@
       <tr><td><span class="pill zR-admin">Admin</span></td><td>Kann alles erfassen und bearbeiten, Personen einladen, Rollen ändern und Zugänge entfernen.</td></tr>
       <tr><td><span class="pill zR-member">Mitglied</span></td><td>Kann alles erfassen und bearbeiten (Teilnehmende, Zeiten, Speaker, Einstellungen).</td></tr>
     </tbody></table>
+    <p class="hint">Kommt der Code per Mail nicht an (z. B. auf einem neuen Gerät), kann ein Admin bei der Person auf <b>«Anmeldelink»</b> tippen und ihr den Link schicken – damit geht's ohne Mail.</p>
     <p class="hint">Wer entfernt wird, ist sofort abgemeldet, und das Konto wird gelöscht. Wiederkommen geht nur mit einer neuen Einladung.</p>
   </div>
 </section>

@@ -74,6 +74,28 @@ async function linkCheck(t: unknown) {
   return want.length === got.length && crypto.timingSafeEqual(want, got) ? id : null;
 }
 
+// Anmeldung ohne Mail für ein bestehendes Konto: kurz ein Zufallspasswort setzen
+// (Better-Auth-Format scrypt «salt:hash»), damit anmelden, danach wieder entfernen.
+async function signInWithoutMail(userId: string, email: string): Promise<string | null> {
+  const pw = crypto.randomBytes(32).toString("base64url");
+  const salt = crypto.randomBytes(16).toString("hex");
+  const key = crypto.scryptSync(pw.normalize("NFKC"), salt, 64, { N: 16384, r: 16, p: 1, maxmem: 64 * 1024 * 1024 });
+  const hash = salt + ":" + key.toString("hex");
+  const old = (await q(`select id, password from neon_auth.account where "userId"=$1 and "providerId"='credential'`, [userId])).rows[0];
+  let accId = old?.id;
+  if (old) await q(`update neon_auth.account set password=$2 where id=$1`, [accId, hash]);
+  else accId = (await q(`insert into neon_auth.account("accountId","providerId","userId",password,"updatedAt") values($1,'credential',$1,$2,now()) returning id`, [userId, hash])).rows[0].id;
+  try {
+    await q(`update neon_auth."user" set "emailVerified"=true where id=$1`, [userId]);
+    const si = await authCall("/sign-in/email", { email, password: pw });
+    const sc = si.setCookie.find((x) => x.startsWith(COOKIE + "="));
+    return si.ok && sc ? sc.slice(COOKIE.length + 1).split(";")[0] : null;
+  } finally {
+    if (old) await q(`update neon_auth.account set password=$2 where id=$1`, [accId, old.password]);
+    else await q(`delete from neon_auth.account where id=$1`, [accId]);
+  }
+}
+
 // Sitzung prüfen (kurz zwischengespeichert)
 const meCache = new Map<string, { at: number; me: Me | null }>();
 async function lookup(cookie: string): Promise<Me | null> {
@@ -175,8 +197,14 @@ app.post("/login/link", async (c) => {
     if (user && inv.status === "accepted") return c.json({ email, code: true, message: "Du hast bereits Zugang. Melde dich mit dem Code per Mail an." });
     return c.json({ message: "Diese Einladung ist abgelaufen oder zurückgezogen. Bitte bei der Rennleitung eine neue anfordern." }, 410);
   }
-  // Konto gibt es schon (z. B. früher angemeldet): normale Anmeldung mit Code
-  if (user) return c.json({ email, code: true });
+  // Konto gibt es schon (z. B. früher angemeldet): ebenfalls ohne Mail anmelden
+  if (user) {
+    const ck = await signInWithoutMail(user.id, email);
+    if (!ck) return c.json({ email, code: true, message: "Bitte mit dem Code per Mail anmelden." });
+    await authCall("/organization/accept-invitation", { invitationId: inv.id }, ck);
+    meCache.delete(ck);
+    return c.json({ token: ck, me: await meInfo((await lookup(ck))!) });
+  }
   // Neues Konto anlegen – das Passwort kennt niemand, es dient nur dieser ersten Anmeldung
   const pw = crypto.randomBytes(32).toString("base64url");
   const su = await authCall("/sign-up/email", { email, password: pw, name: email.split("@")[0] });
@@ -187,6 +215,23 @@ app.post("/login/link", async (c) => {
   if (!si.ok || !sc) return c.json({ message: "Anmeldung fehlgeschlagen. Bitte mit dem Code per Mail anmelden.", email, code: true }, 502);
   const cookie = sc.slice(COOKIE.length + 1).split(";")[0];
   await authCall("/organization/accept-invitation", { invitationId: inv.id }, cookie);
+  meCache.delete(cookie);
+  return c.json({ token: cookie, me: await meInfo((await lookup(cookie))!) });
+});
+
+// Anmeldelink für bestehende Mitglieder (von einem Admin erstellt, einmalig, 7 Tage gültig)
+app.post("/login/member", async (c) => {
+  const { t } = await c.req.json().catch(() => ({}));
+  const tok = String(t || "");
+  if (!/^[A-Za-z0-9_-]{20,60}$/.test(tok)) return c.json({ message: "Dieser Anmeldelink ist ungültig. Bitte den ganzen Link kopieren." }, 400);
+  const row = (await q(`delete from kc_config where key=$1 returning value`, ["login:" + tok])).rows[0];
+  const [userId, exp] = String(row?.value || "").split("|");
+  if (!row || Date.now() > Number(exp)) return c.json({ message: "Dieser Anmeldelink ist abgelaufen oder wurde schon benutzt. Bitte bei einem Admin einen neuen anfordern." }, 410);
+  const org = await orgId();
+  const u = (await q(`select u.email from neon_auth."user" u join neon_auth.member m on m."userId"=u.id where u.id=$1 and m."organizationId"::text=$2`, [userId, org ?? ""])).rows[0];
+  if (!u) return c.json({ message: "Diese Person hat keinen Zugang mehr." }, 410);
+  const cookie = await signInWithoutMail(userId, norm(u.email));
+  if (!cookie) return c.json({ message: "Anmeldung fehlgeschlagen. Bitte einen neuen Link anfordern." }, 502);
   meCache.delete(cookie);
   return c.json({ token: cookie, me: await meInfo((await lookup(cookie))!) });
 });
@@ -325,6 +370,17 @@ app.post("/team/remove", signedIn, member, admin, async (c) => {
   await q(`delete from neon_auth."user" u where u.id=$1 and not exists (select 1 from neon_auth.member x where x."userId"=u.id)`, [m.userId]);
   meCache.clear();
   return c.json({ ok: true });
+});
+
+app.post("/team/loginlink", signedIn, member, admin, async (c) => {
+  const { id } = await c.req.json().catch(() => ({}));
+  const org = await orgId();
+  const m = (await q(`select "userId" from neon_auth.member where id::text=$1 and "organizationId"::text=$2`, [String(id || ""), org])).rows[0];
+  if (!m) return c.json({ message: "Person nicht gefunden." }, 404);
+  await q(`delete from kc_config where key like 'login:%' and split_part(value,'|',2)::bigint < $1`, [Date.now()]);
+  const tok = crypto.randomBytes(24).toString("base64url");
+  await q(`insert into kc_config(key, value) values($1, $2)`, ["login:" + tok, m.userId + "|" + (Date.now() + 7 * 864e5)]);
+  return c.json({ link: tok });
 });
 
 app.post("/team/role", signedIn, member, admin, async (c) => {

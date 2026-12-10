@@ -212,10 +212,10 @@ function onInitLogin(){
   ov.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>onLogout(true));
 }
 // Anmeldung über Einladungslink (#einladung=…)
-async function onLinkLogin(t){
+async function onLinkLogin(t,member){
   lgShow('lgLinkStep');
   try{
-    const d=await apiCall('/login/link',{t});
+    const d=await apiCall(member?'/login/member':'/login/link',{t});
     if(d.token){ON.tok=d.token;lsSet(LS.tok,d.token);onSetMe(d.me);toast('Willkommen beim Kristallcup!');return onGate()}
     lgShow('lgStep1');$('lgMail').value=d.email||'';
     lgErr(d.message||'Du hast schon ein Konto. Tippe auf «Code senden» – der Code kommt per Mail.');
@@ -270,10 +270,10 @@ async function onlineStart(){
   $('zLinkCopy').onclick=()=>copyText($('zLinkUrl').value);
   $('zLinkShare').onclick=()=>navigator.share({title:'Einladung Kristallcup Rennbüro',text:'Hier ist deine Einladung für das Kristallcup Rennbüro:',url:$('zLinkUrl').value}).catch(()=>{});
   onUser();onStatus();
-  const inv=location.hash.match(/einladung=([w.-]+)/);
+  const inv=location.hash.match(/(einladung|anmelden)=([A-Za-z0-9_.-]+)/);
   if(inv){
     history.replaceState(null,'',location.pathname+location.search);
-    if(!(ON.tok&&ON.me&&ON.me.role))return onLinkLogin(inv[1]);
+    if(!(ON.tok&&ON.me&&ON.me.role))return onLinkLogin(inv[2],inv[1]==='anmelden');
     setTimeout(()=>toast('Du bist schon angemeldet. Den Einladungslink bitte auf dem Gerät der eingeladenen Person öffnen.'),500);
   }
   if(!ON.tok)return lgShow('lgStep1');
@@ -308,21 +308,24 @@ async function renderTeam(){
       :`<span class="pill zR-${esc(m.role)}">${esc(ROLLE[m.role]||m.role)}</span>`;
     return `<div class="zRow"><div class="zWho"><b>${esc(m.email)}</b>${self?' <span class="pill">du</span>':''}${name}</div>
       <div class="zRole">${role}</div><div class="zSeen muted">zuletzt angemeldet: ${seit(m.last_seen)}</div>
-      <div class="zAct">${edit?`<button class="b sm d" onclick="teamRemove('${esc(m.id)}','${esc(m.email)}')">Entfernen</button>`:''}</div></div>`}).join('')}</div>`;
+      <div class="zAct">${adm&&!self?`<button class="b sm" onclick="teamLoginLink('${esc(m.id)}','${esc(m.email)}')">Anmeldelink</button>`:''}${edit?`<button class="b sm d" onclick="teamRemove('${esc(m.id)}','${esc(m.email)}')">Entfernen</button>`:''}</div></div>`}).join('')}</div>`;
   $('zInvList').style.display=d.invitations.length?'':'none';
   $('teamInv').innerHTML=`<div class="zList">${d.invitations.map(i=>`<div class="zRow"><div class="zWho"><b>${esc(i.email)}</b></div>
     <div class="zRole"><span class="pill zR-${esc(i.role)}">${esc(ROLLE[i.role]||i.role)}</span></div>
     <div class="zSeen muted">eingeladen ${seit(i.created)} · gültig bis ${new Date(i.expires).toLocaleDateString('de-CH')}</div>
-    <div class="zAct">${adm&&i.link?`<button class="b sm" onclick="copyText(linkUrl('${esc(i.link)}'))">Link kopieren</button>`:''}${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button><button class="b sm d" onclick="teamCancel('${esc(i.id)}','${esc(i.email)}')">Zurückziehen</button>`:''}</div></div>`).join('')}</div>`;
+    <div class="zAct">${adm&&i.link?`<button class="b sm" onclick="showLink('${esc(i.email)}','${esc(i.link)}')">Einladungslink</button>`:''}${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button><button class="b sm d" onclick="teamCancel('${esc(i.id)}','${esc(i.email)}')">Zurückziehen</button>`:''}</div></div>`).join('')}</div>`;
 }
-const linkUrl=t=>location.origin+location.pathname+'#einladung='+t;
+const linkUrl=(t,k)=>location.origin+location.pathname+'#'+(k||'einladung')+'='+t;
 async function copyText(t){
   try{await navigator.clipboard.writeText(t)}
   catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
   toast('Link kopiert – jetzt z. B. in WhatsApp einfügen');
 }
-function showLink(email,t){
-  $('zLinkMail').textContent=email;$('zLinkUrl').value=linkUrl(t);
+function showLink(email,t,login){
+  $('zLinkTitle').textContent=login?'Anmeldelink':'Einladungslink';
+  $('zLinkValid').textContent=login?'innert 7 Tagen':'solange die Einladung gültig ist';
+  $('zLinkMail').textContent=email;$('zLinkUrl').value=linkUrl(t,login?'anmelden':'');
+  $('zInvCard').scrollIntoView({behavior:'smooth',block:'start'});
   $('zLinkShare').style.display=navigator.share?'':'none';
   $('zLinkBox').style.display='';$('zLinkUrl').select();
 }
@@ -334,6 +337,7 @@ async function teamInvite(){
     toast('Einladung für '+email+' erstellt');renderTeam()}
   catch(e){toast(e.message)}finally{btn.disabled=false}
 }
+async function teamLoginLink(id,email){try{const d=await apiCall('/team/loginlink',{id});showLink(email,d.link,true)}catch(e){toast(e.message)}}
 async function teamResend(email,role){try{await apiCall('/team/invite',{email,role});toast('Einladung an '+email+' nochmals gesendet');renderTeam()}catch(e){toast(e.message)}}
 async function teamCancel(id,email){if(!confirm('Einladung für '+email+' zurückziehen?'))return;try{await apiCall('/team/cancel',{id});toast('Einladung zurückgezogen');renderTeam()}catch(e){toast(e.message)}}
 async function teamRemove(id,email){if(!confirm(email+' entfernen?\n\nDie Person ist sofort abgemeldet und ihr Konto wird gelöscht. Wiederkommen geht nur mit neuer Einladung.'))return;try{await apiCall('/team/remove',{id});toast(email+' entfernt');renderTeam()}catch(e){toast(e.message)}}
