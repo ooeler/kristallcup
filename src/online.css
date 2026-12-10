@@ -28,6 +28,8 @@
   .zWho b{word-break:break-all;font-weight:600}
   .zSeen{font-size:13px}
   .zAct{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .zLinkBox{margin-top:12px;padding:12px;border:2px solid var(--brand2);border-radius:10px;background:rgba(0,0,0,.02)}
+  .zLinkBox input{font-size:14px}
   .zRole select{font:inherit;padding:5px 8px;border:1px solid #c9ced6;border-radius:6px}
   .pill.zR-owner{background:#01543d;color:#fff}.pill.zR-admin{background:#e3f7ef;color:#01543d;font-weight:600}
   .zRoles td{border:0;padding:5px 8px 5px 0;vertical-align:top}.zRoles td:first-child{width:110px}

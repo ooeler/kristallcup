@@ -162,6 +162,9 @@ const LOGIN_HTML=`<div class="lgBox">
     <button class="b p" id="lgVerify">Anmelden</button>
     <button class="b lgLink" id="lgBack">Andere Mailadresse</button>
   </div>
+  <div id="lgLinkStep" style="display:none">
+    <p>Einladung wird geprüft …</p>
+  </div>
   <div id="lgSetup" style="display:none">
     <p><b>Erste Einrichtung.</b> Noch hat niemand Zugang. Gib den Setup-Code ein – damit wirst du Admin und kannst danach andere einladen.</p>
     <label>Setup-Code<input id="lgSetCode" autocomplete="off" placeholder="KC-…"></label>
@@ -177,7 +180,7 @@ const LOGIN_HTML=`<div class="lgBox">
 </div>`;
 function lgShow(step){
   const ov=$('loginOv');ov.style.display='flex';document.body.classList.add('locked');
-  ['lgStep1','lgStep2','lgSetup','lgNone'].forEach(id=>$(id).style.display=id===step?'':'none');
+  ['lgStep1','lgStep2','lgLinkStep','lgSetup','lgNone'].forEach(id=>$(id).style.display=id===step?'':'none');
   $('lgErr').textContent='';
   const f={lgStep1:'lgMail',lgStep2:'lgCode',lgSetup:'lgSetCode'}[step];
   if(f)setTimeout(()=>$(f).focus(),30);
@@ -207,6 +210,16 @@ function onInitLogin(){
   $('lgSetBtn').onclick=()=>lgBusy($('lgSetBtn'),async()=>{const d=await apiCall('/setup',{code:$('lgSetCode').value.trim()});onSetMe(d);onGate()});
   $('lgRetry').onclick=()=>lgBusy($('lgRetry'),async()=>{onSetMe(await apiCall('/me'));onGate()});
   ov.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>onLogout(true));
+}
+// Anmeldung über Einladungslink (#einladung=…)
+async function onLinkLogin(t){
+  lgShow('lgLinkStep');
+  try{
+    const d=await apiCall('/login/link',{t});
+    if(d.token){ON.tok=d.token;lsSet(LS.tok,d.token);onSetMe(d.me);toast('Willkommen beim Kristallcup!');return onGate()}
+    lgShow('lgStep1');$('lgMail').value=d.email||'';
+    lgErr(d.message||'Du hast schon ein Konto. Tippe auf «Code senden» – der Code kommt per Mail.');
+  }catch(e){lgShow('lgStep1');lgErr(e.message)}
 }
 function onSetMe(me){ON.me=me;lsSet(LS.me,me);onUser()}
 function onUser(){
@@ -254,7 +267,15 @@ async function onlineStart(){
   $('logoutBtn').onclick=()=>onLogout(false);
   $('tInv').onclick=teamInvite;
   $('tMail').onkeydown=e=>{if(e.key==='Enter')teamInvite()};
+  $('zLinkCopy').onclick=()=>copyText($('zLinkUrl').value);
+  $('zLinkShare').onclick=()=>navigator.share({title:'Einladung Kristallcup Rennbüro',text:'Hier ist deine Einladung für das Kristallcup Rennbüro:',url:$('zLinkUrl').value}).catch(()=>{});
   onUser();onStatus();
+  const inv=location.hash.match(/einladung=([w.-]+)/);
+  if(inv){
+    history.replaceState(null,'',location.pathname+location.search);
+    if(!(ON.tok&&ON.me&&ON.me.role))return onLinkLogin(inv[1]);
+    setTimeout(()=>toast('Du bist schon angemeldet. Den Einladungslink bitte auf dem Gerät der eingeladenen Person öffnen.'),500);
+  }
   if(!ON.tok)return lgShow('lgStep1');
   if(ON.me&&ON.me.role){
     // sofort mit den gespeicherten Daten starten, dann im Hintergrund prüfen
@@ -292,12 +313,25 @@ async function renderTeam(){
   $('teamInv').innerHTML=`<div class="zList">${d.invitations.map(i=>`<div class="zRow"><div class="zWho"><b>${esc(i.email)}</b></div>
     <div class="zRole"><span class="pill zR-${esc(i.role)}">${esc(ROLLE[i.role]||i.role)}</span></div>
     <div class="zSeen muted">eingeladen ${seit(i.created)} · gültig bis ${new Date(i.expires).toLocaleDateString('de-CH')}</div>
-    <div class="zAct">${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button><button class="b sm d" onclick="teamCancel('${esc(i.id)}','${esc(i.email)}')">Zurückziehen</button>`:''}</div></div>`).join('')}</div>`;
+    <div class="zAct">${adm&&i.link?`<button class="b sm" onclick="copyText(linkUrl('${esc(i.link)}'))">Link kopieren</button>`:''}${adm?`<button class="b sm" onclick="teamResend('${esc(i.email)}','${esc(i.role)}')">Nochmals senden</button><button class="b sm d" onclick="teamCancel('${esc(i.id)}','${esc(i.email)}')">Zurückziehen</button>`:''}</div></div>`).join('')}</div>`;
+}
+const linkUrl=t=>location.origin+location.pathname+'#einladung='+t;
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}
+  catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
+  toast('Link kopiert – jetzt z. B. in WhatsApp einfügen');
+}
+function showLink(email,t){
+  $('zLinkMail').textContent=email;$('zLinkUrl').value=linkUrl(t);
+  $('zLinkShare').style.display=navigator.share?'':'none';
+  $('zLinkBox').style.display='';$('zLinkUrl').select();
 }
 async function teamInvite(){
   const email=$('tMail').value.trim();if(!email)return $('tMail').focus();
   const btn=$('tInv');btn.disabled=true;
-  try{await apiCall('/team/invite',{email,role:$('tRole').value});$('tMail').value='';$('tRole').value='member';toast('Einladung an '+email+' gesendet');renderTeam()}
+  try{const d=await apiCall('/team/invite',{email,role:$('tRole').value});$('tMail').value='';$('tRole').value='member';
+    if(d.link)showLink(email,d.link);
+    toast('Einladung für '+email+' erstellt');renderTeam()}
   catch(e){toast(e.message)}finally{btn.disabled=false}
 }
 async function teamResend(email,role){try{await apiCall('/team/invite',{email,role});toast('Einladung an '+email+' nochmals gesendet');renderTeam()}catch(e){toast(e.message)}}

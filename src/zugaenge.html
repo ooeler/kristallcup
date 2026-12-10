@@ -5,9 +5,16 @@
     <div class="row">
       <label style="flex:1;min-width:240px">Mailadresse<input id="tMail" type="email" autocomplete="off" placeholder="vorname@beispiel.ch" style="width:100%"></label>
       <label>Rolle<select id="tRole"><option value="member">Mitglied</option><option value="admin">Admin</option></select></label>
-      <button class="b p" id="tInv" type="button">Einladung senden</button>
+      <button class="b p" id="tInv" type="button">Einladen</button>
     </div>
-    <p class="hint">Die Person bekommt eine Mail. Sie öffnet danach die App, gibt ihre Mailadresse ein und meldet sich mit dem Code an, der per Mail kommt. Die Einladung ist 2 Tage gültig – sonst einfach «Nochmals senden».</p>
+    <div class="zLinkBox" id="zLinkBox" style="display:none">
+      <p style="margin:0 0 6px"><b>🔗 Einladungslink für <span id="zLinkMail"></span></b></p>
+      <div class="row"><input id="zLinkUrl" readonly style="flex:1;min-width:220px" aria-label="Einladungslink">
+        <button class="b p" id="zLinkCopy" type="button">Link kopieren</button>
+        <button class="b" id="zLinkShare" type="button" style="display:none">Teilen …</button></div>
+      <p class="hint" style="margin:6px 0 0">Den Link z. B. per WhatsApp oder SMS schicken. Wer ihn öffnet, ist direkt angemeldet – ohne Mail. Er funktioniert nur einmal und nur, solange die Einladung gültig ist. Also nur der eingeladenen Person schicken.</p>
+    </div>
+    <p class="hint">Es wird eine Mail verschickt, und du bekommst zusätzlich einen <b>Einladungslink</b> zum selbst Weiterschicken. Die Einladung ist 2 Tage gültig. Danach bei «Offene Einladungen» einfach «Nochmals senden».</p>
   </div>
   <div class="card" id="zNoAdmin" style="display:none">
     <p class="muted" style="margin:0">Nur Admins können Personen einladen, Rollen ändern und Zugänge entfernen. Bei Bedarf an einen Admin wenden.</p>

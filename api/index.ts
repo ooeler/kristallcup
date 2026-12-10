@@ -56,6 +56,24 @@ async function pendingInvitation(email: string, org: string) {
   return r.rows[0] ?? null;
 }
 
+// ---------- Einladungslinks ----------
+// Link = Einladungs-ID + Signatur. Das Geheimnis liegt nur in der Datenbank (kc_config).
+let linkKey: string | null = null;
+async function linkSecret() {
+  if (linkKey) return linkKey;
+  await q(`insert into kc_config(key, value) values ('link_secret', $1) on conflict (key) do nothing`, [crypto.randomBytes(32).toString("base64url")]);
+  linkKey = (await q(`select value from kc_config where key='link_secret'`)).rows[0].value as string;
+  return linkKey;
+}
+const linkSig = async (id: string) => crypto.createHmac("sha256", await linkSecret()).update("einladung:" + id).digest("base64url").slice(0, 24);
+const linkToken = async (id: string) => id + "." + (await linkSig(id));
+async function linkCheck(t: unknown) {
+  const [id, sig] = String(t || "").split(".");
+  if (!id || !sig || id.length > 100) return null;
+  const want = Buffer.from(await linkSig(id)), got = Buffer.from(sig);
+  return want.length === got.length && crypto.timingSafeEqual(want, got) ? id : null;
+}
+
 // Sitzung prüfen (kurz zwischengespeichert)
 const meCache = new Map<string, { at: number; me: Me | null }>();
 async function lookup(cookie: string): Promise<Me | null> {
@@ -139,6 +157,36 @@ app.post("/login/verify", async (c) => {
     const inv = await pendingInvitation(email, org);
     if (inv) await authCall("/organization/accept-invitation", { invitationId: inv.id }, cookie);
   }
+  meCache.delete(cookie);
+  return c.json({ token: cookie, me: await meInfo((await lookup(cookie))!) });
+});
+
+// Anmeldung über Einladungslink: ohne Code per Mail
+app.post("/login/link", async (c) => {
+  const { t } = await c.req.json().catch(() => ({}));
+  const id = await linkCheck(t);
+  if (!id) return c.json({ message: "Dieser Einladungslink ist ungültig. Bitte den ganzen Link kopieren oder einen neuen anfordern." }, 400);
+  const org = await orgId();
+  const inv = (await q(`select id, email, status, "expiresAt" > now() as valid from neon_auth.invitation where id::text=$1 and "organizationId"::text=$2`, [id, org ?? ""])).rows[0];
+  if (!inv) return c.json({ message: "Diese Einladung gibt es nicht mehr. Bitte bei der Rennleitung eine neue anfordern." }, 410);
+  const email = norm(inv.email);
+  const user = (await q(`select id from neon_auth."user" where lower(email)=$1`, [email])).rows[0];
+  if (inv.status !== "pending" || !inv.valid) {
+    if (user && inv.status === "accepted") return c.json({ email, code: true, message: "Du hast bereits Zugang. Melde dich mit dem Code per Mail an." });
+    return c.json({ message: "Diese Einladung ist abgelaufen oder zurückgezogen. Bitte bei der Rennleitung eine neue anfordern." }, 410);
+  }
+  // Konto gibt es schon (z. B. früher angemeldet): normale Anmeldung mit Code
+  if (user) return c.json({ email, code: true });
+  // Neues Konto anlegen – das Passwort kennt niemand, es dient nur dieser ersten Anmeldung
+  const pw = crypto.randomBytes(32).toString("base64url");
+  const su = await authCall("/sign-up/email", { email, password: pw, name: email.split("@")[0] });
+  if (!su.ok) return c.json({ message: su.data?.message || "Konto konnte nicht angelegt werden." }, 502);
+  await q(`update neon_auth."user" set "emailVerified"=true where lower(email)=$1`, [email]);
+  const si = await authCall("/sign-in/email", { email, password: pw });
+  const sc = si.setCookie.find((s) => s.startsWith(COOKIE + "="));
+  if (!si.ok || !sc) return c.json({ message: "Anmeldung fehlgeschlagen. Bitte mit dem Code per Mail anmelden.", email, code: true }, 502);
+  const cookie = sc.slice(COOKIE.length + 1).split(";")[0];
+  await authCall("/organization/accept-invitation", { invitationId: inv.id }, cookie);
   meCache.delete(cookie);
   return c.json({ token: cookie, me: await meInfo((await lookup(cookie))!) });
 });
@@ -240,7 +288,9 @@ app.get("/team", signedIn, member, async (c) => {
   const inv = await q(
     `select id, email, role, "expiresAt" as expires, "createdAt" as created from neon_auth.invitation
       where "organizationId"::text=$1 and status='pending' and "expiresAt">now() order by "createdAt" desc`, [org]);
-  return c.json({ members: members.rows, invitations: inv.rows, me: c.get("me").memberId });
+  const me = c.get("me");
+  if (me.role === "owner" || me.role === "admin") for (const i of inv.rows) i.link = await linkToken(i.id);
+  return c.json({ members: members.rows, invitations: inv.rows, me: me.memberId });
 });
 
 app.post("/team/invite", signedIn, member, admin, async (c) => {
@@ -253,7 +303,8 @@ app.post("/team/invite", signedIn, member, admin, async (c) => {
     const m = String(r.data?.message || "");
     return c.json({ message: /already a member/i.test(m) ? "Diese Person hat bereits Zugang." : m || "Einladung fehlgeschlagen." }, 400);
   }
-  return c.json({ ok: true });
+  const inv = await pendingInvitation(email, (await orgId())!);
+  return c.json({ ok: true, link: inv ? await linkToken(inv.id) : null });
 });
 
 app.post("/team/cancel", signedIn, member, admin, async (c) => {
