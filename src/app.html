@@ -746,9 +746,10 @@ function rankInKat(p){
 }
 function firstOpen(){const l=$('zLauf').value,st=starters();const o=st.find(p=>p.runs[l]==null);return (o||st[st.length-1]||{}).nr??null}
 // Ist für diesen Lauf schon etwas erfasst, steht es im Eingabefeld (markiert, also direkt überschreibbar)
+// Die Kiste wird pro Lauf gewählt – nicht vom anderen Lauf übernommen.
 let curKiste='';
 function setCur(nr){curNr=nr;
-  {const q=personByNr(curNr,curRen()),kk=(q&&q.kiste)||{},l=$('zLauf').value;curKiste=kk[l]||kk.K1||kk.K2||kk.E1||''}
+  {const q=personByNr(curNr,curRen()),kk=(q&&q.kiste)||{},l=$('zLauf').value;curKiste=kk[l]||''}
   renderZeiten();
   const p=personByNr(curNr,curRen()),v=p&&p.runs?p.runs[$('zLauf').value]:null;
   $('zZeit').value=typeof v==='number'?String(Math.round(v*100)):'';
@@ -772,7 +773,9 @@ function renderKisteWahl(){
   box.style.display='';const F=kFaktoren(),t=parseHund($('zZeit').value),f=curKiste&&F[curKiste];
   box.innerHTML='<span class="muted" style="font-size:12px;margin-right:2px">Seifenkiste</span>'
     +S.kisten.filter(k=>F[k.id]).map(k=>`<button type="button" class="kChip${k.id===curKiste?' on':''}" onclick="kWahl('${k.id}')">${esc(k.name)} <small>×${F[k.id].toFixed(3)}</small></button>`).join('')
-    +(f&&t>0?`<span class="kSys">Systemzeit <b>${fmt(Math.round(t*f*100)/100)} s</b></span>`:(!curKiste?'<span class="kNeed">Kiste wählen</span>':''));
+    +(f&&t>0?`<span class="kSys">Systemzeit <b>${fmt(Math.round(t*f*100)/100)} s</b></span>`:(!curKiste?'<span class="kNeed">Kiste wählen</span>':''))
+    +(()=>{const l=$('zLauf').value,o=l==='K2'?'K1':l==='K1'?'K2':null,q=o&&personByNr(curNr,curRen()),id=q&&(q.kiste||{})[o];
+      return id?`<span class="muted" style="font-size:12px;margin-left:6px">${o==='K1'?'1.':'2.'} Lauf: ${esc(kName(id))}</span>`:''})();
 }
 function kWahl(id){curKiste=curKiste===id?'':id;renderKisteWahl();$('zZeit').focus()}
 $('zZeit').oninput=zConv;
